@@ -396,6 +396,16 @@ export const App: React.FC = () => {
           </div>
         )}
       </main>
+      <footer className="license-footer">
+        <span>VAJRA · Earlier MIT code retains its original permissions.</span>
+        <nav aria-label="Software licenses">
+          <a href="/LICENSE-MIT.txt">MIT notice</a>
+          <a href="/LICENSE.txt">Terms for new work</a>
+          {import.meta.env.PROD && (
+            <a href="/third-party-notices.txt">Third-party notices</a>
+          )}
+        </nav>
+      </footer>
     </div>
   );
 };

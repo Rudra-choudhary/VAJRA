@@ -1842,3 +1842,21 @@ body { background: var(--bg-canvas); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+.license-footer, .license-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.license-footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding: 18px 24px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.license-footer a {
+  color: var(--border-active);
+  text-underline-offset: 3px;
+}
