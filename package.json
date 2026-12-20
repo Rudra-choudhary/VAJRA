@@ -12,6 +12,7 @@
   },
   "scripts": {
     "build": "tsc -b",
+    "pack:cli": "npm run build && node scripts/release/pack-cli.mjs",
     "typecheck": "tsc -b --pretty false && tsc -p tsconfig.check.json --pretty false",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,13 +20,19 @@
     "demo:engine": "tsx packages/engine/scripts/demo.ts",
     "smoke:model": "tsx packages/engine/scripts/model-smoke.ts",
     "format:check": "prettier --check \"packages/contracts/src/**/*.ts\" \"packages/engine/src/**/*.ts\" \"packages/engine/scripts/**/*.ts\"",
-    "evaluate:engine": "python3 packages/engine/scripts/collect-real-fixtures.py && tsx packages/engine/scripts/evaluate.ts"
+    "evaluate:engine": "python3 packages/engine/scripts/collect-real-fixtures.py && tsx packages/engine/scripts/evaluate.ts",
+    "dist:cli": "npm run pack:cli && npm run smoke:cli && node scripts/release/channels.mjs",
+    "smoke:cli": "node scripts/release/smoke-cli.mjs"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
+    "esbuild": "0.28.2",
     "prettier": "3.9.10",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "5.0.5"
+  },
+  "bin": {
+    "vajra": "apps/cli/dist/index.js"
   }
 }

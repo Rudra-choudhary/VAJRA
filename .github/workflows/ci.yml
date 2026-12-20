@@ -20,3 +20,19 @@ jobs:
       - run: npm run demo:engine
       - name: Verify deterministic contract fixtures
         run: git diff --exit-code -- packages/contracts/fixtures
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run pack:cli
+      - run: npm run smoke:cli

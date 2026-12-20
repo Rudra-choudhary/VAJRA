@@ -179,6 +179,7 @@ export function verifySriIntegrity(buffer: Buffer, sri: string): void {
 }
 
 export interface FetchNpmArtifactOptions {
+  expectedIntegrity?: string;
   fetch?: typeof fetch;
 }
 
@@ -269,6 +270,7 @@ export async function fetchNpmArtifact(
 
     // 5. Verify SRI integrity
     verifySriIntegrity(tarballBuffer, integrity);
+    if (options?.expectedIntegrity) verifySriIntegrity(tarballBuffer, options.expectedIntegrity);
 
     // 6. Parse tarball in-memory
     const stream = Readable.from(tarballBuffer);

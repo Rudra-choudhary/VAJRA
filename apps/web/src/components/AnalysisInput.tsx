@@ -461,14 +461,14 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
             <div className="form-stack">
               <div className="form-field">
                 <label htmlFor="source-upload" className="field-label">
-                  Upload Source Archive (.zip / .tar.gz){" "}
+                  Upload Source Archive (.tgz / .tar.gz){" "}
                   <span className="req">*</span>
                 </label>
                 <div className="upload-box">
                   <input
                     id="source-upload"
                     type="file"
-                    accept=".zip,.tar.gz,.tgz"
+                    accept=".tar.gz,.tgz"
                     onChange={handleSourceFileChange}
                     disabled={isSubmitting || isUploadingSource}
                     className="file-input"

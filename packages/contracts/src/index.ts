@@ -223,6 +223,7 @@ export const AnalysisReportSchema = z
       .object({
         id: z.string().nullable(),
         status: z.enum(["used", "failed", "not_configured"]),
+        core: z.literal(true).optional(),
         reason: z.string().optional(),
         summary: z.string().min(1).max(1200).optional(),
       })
@@ -281,7 +282,7 @@ export const AnalysisReportSchema = z
     if (
       r.status === "completed" &&
       (r.coverage.skippedFiles > 0 ||
-        r.model.status !== "used" ||
+        (r.model.status !== "used" && !r.model.core) ||
         r.source.method === "unresolved" ||
         r.coverage.reasons.length > 0)
     )

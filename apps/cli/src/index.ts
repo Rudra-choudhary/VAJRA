@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { helpFor } from "./terminal/help.js";
+import { guard, clean } from "./install/guard.js";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { AnalysisJob } from "@vajra/contracts";
@@ -36,14 +38,28 @@ async function upload(
   return result.uploadId;
 }
 function usage(): never {
-  console.error(
-    "Usage: vajra analyze (--name NAME --version VERSION | --package FILE) [--source FILE | --repository URL --commit SHA] | watch add|list|remove | monitor --once",
-  );
-  process.exit(2);
+  throw Error(helpFor(command, ["-h"]) ?? "Run vajra -h for commands.");
 }
 
 try {
-  if (command === "analyze") {
+  const help = helpFor(command, args);
+  if (help !== undefined) console.log(help);
+  else if (
+    command &&
+    [
+      "cache",
+      "scripts",
+      "doctor",
+      "setup",
+      "report",
+      "scan",
+      "install",
+      "i",
+      "shell-init",
+    ].includes(command)
+  ) {
+    process.exitCode = await guard(command, args);
+  } else if (command === "analyze") {
     const { values } = parseArgs({
       args,
       options: {
@@ -78,12 +94,14 @@ try {
       body: JSON.stringify({ artifact, source }),
     });
     let job: AnalysisJob;
+    let previous = "";
     do {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       job = await request<AnalysisJob>(
         `/api/analyses/${encodeURIComponent(created.id)}`,
       );
-      console.error(`${job.status}: ${job.stage}`);
+      if (previous !== job.stage) console.error(job.stage);
+      previous = job.stage;
     } while (["queued", "running"].includes(job.status));
     if (job.report) console.log(JSON.stringify(job.report, null, 2));
     else {
@@ -122,6 +140,8 @@ try {
     );
   } else usage();
 } catch (error) {
-  console.error(error instanceof Error ? error.message : "Command failed");
+  console.error(
+    clean(error instanceof Error ? error.message : "Command failed"),
+  );
   process.exitCode = 2;
 }

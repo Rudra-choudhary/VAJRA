@@ -11,3 +11,6 @@ coverage/
 .pptx-build/
 .pptx-output/
 presentations/~$*
+
+/data/
+.vajra-stage-*/

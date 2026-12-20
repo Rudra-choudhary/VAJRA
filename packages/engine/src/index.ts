@@ -177,10 +177,7 @@ export async function analyze(
       );
   const timeoutMs = deps.modelTimeoutMs ?? 90000;
   if (deps.model && (!Number.isFinite(timeoutMs) || timeoutMs < 1)) {
-    throw new EngineError(
-      "INVALID_LIMITS",
-      "Model timeout must be positive",
-    );
+    throw new EngineError("INVALID_LIMITS", "Model timeout must be positive");
   }
   const context = {
     signal,
@@ -276,8 +273,15 @@ export async function analyze(
 
   // Stage 4: Optional model assessment
   await progress("assessing");
+  const review =
+    deps.modelReview === "actionable"
+      ? findings.filter(
+          (f) =>
+            f.severity !== "info" || f.classification === "suspicious_change",
+        )
+      : findings;
   const assessment = await assessWithModel({
-    findings,
+    findings: review,
     details: comparison.details,
     modelClient: deps.model,
     limits,
@@ -288,12 +292,22 @@ export async function analyze(
       method: source.resolution.method,
       confidence: source.resolution.confidence,
     },
-    limitations: reasons,
+    limitations:
+      review.length === findings.length
+        ? reasons
+        : [
+            ...reasons,
+            findings.length -
+              review.length +
+              " informational findings checked by rules only. Summarize the review scope. Do not infer safety.",
+          ],
   });
-  findings = assessment.findings;
+  const reviewed = new Map(assessment.findings.map((f) => [f.id, f]));
+  findings = findings.map((f) => reviewed.get(f.id) ?? f);
   reasons.push(...assessment.limitations);
   const model = assessment.model;
-  if (model.status !== "used")
+  if (deps.allowCore && model.status !== "used") model.core = true;
+  else if (model.status !== "used")
     reasons.push(model.reason ?? "Model assessment incomplete");
 
   // Stage 5: Validate evidence, persist file details, and assemble report

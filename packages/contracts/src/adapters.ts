@@ -95,6 +95,9 @@ export interface AnalyzeDependencies {
   resolveUpload: AdapterContext["resolveUpload"];
   saveFileDetail: (analysisId: string, detail: FileDetail) => Promise<void>;
   model?: ModelClient;
+  allowCore?: boolean;
+  /** Summarize informational findings as counts and review actionable evidence individually. */
+  modelReview?: "all" | "actionable";
   signal?: AbortSignal;
   limits?: Partial<Limits>;
   /** Default 90 seconds for the entire model stage, including custom adapters. */
