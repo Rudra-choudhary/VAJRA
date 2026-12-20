@@ -2,7 +2,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, codex/cli-guard]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - run: npm run build --workspace @vajra/web
+      - name: Verify web license notices
+        run: |
+          cmp LICENSE apps/web/dist/LICENSE.txt
+          cmp LICENSE-MIT apps/web/dist/LICENSE-MIT.txt
+          grep -q react-dom apps/web/dist/third-party-notices.txt
       - run: npm run demo:engine
       - name: Verify deterministic contract fixtures
         run: git diff --exit-code -- packages/contracts/fixtures
