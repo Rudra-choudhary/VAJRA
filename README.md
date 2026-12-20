@@ -14,8 +14,12 @@ Clone the project tap once. The separate branch holds only the distribution file
 
 ```sh
 git clone --single-branch --branch distribution https://github.com/Rudra-choudhary/VAJRA.git "$(brew --repository rudra-choudhary/vajra)"
+# On Homebrew versions with tap trust, grant access only to this formula
+brew trust --formula rudra-choudhary/vajra/vajra
 brew install rudra-choudhary/vajra/vajra
 ```
+
+If the tap is already cloned, skip the first command. Older versions without `brew trust` can skip the trust command. If another installation already owns `vajra`, remove that installation before switching managers.
 
 Update with `brew update` and `brew upgrade rudra-choudhary/vajra/vajra`. Remove with `brew uninstall rudra-choudhary/vajra/vajra`.
 
@@ -89,6 +93,15 @@ An incomplete result takes priority in the exit code even if a red finding is al
 ## License and contributions
 
 VAJRA accepts public contributions under [the contribution guide](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/CONTRIBUTING.md). The new covered work is **source available**. You can use VAJRA to check your own software, including in commercial CI, and fork it to submit improvements. Incorporating that covered code in another project requires prior written permission. [Request permission](https://github.com/Rudra-choudhary/VAJRA/issues/new). Earlier MIT material retains its original permissions. Read [LICENSE](LICENSE) and [LICENSE-MIT](LICENSE-MIT) for the exact boundary.
+
+## Develop from source
+
+Use the CLI source branch for all build instructions below. The distribution branch only contains downloads.
+
+```sh
+git clone --branch codex/cli-guard https://github.com/Rudra-choudhary/VAJRA.git
+cd VAJRA
+```
 
 ## Install a local release
 
@@ -398,6 +411,10 @@ npm run check
 
 `npm run check` runs the repository's type checks and automated tests. The tests use deterministic fixtures and do not require a live npm package or an AI model.
 
+### Release checks
+
+Run `npm run dist:cli` on a clean macOS or Linux checkout with zip installed. It builds the tarball, tests it in a temporary project, bundles the portable CLI with third-party notices, then generates Homebrew and Scoop metadata and SHA-256 checksums under `dist/channels`. Run `npm run smoke:cli -- --live` for a registry scan and guarded install in a temporary project. These commands do not publish. Use a new version for changed archives and retain older release files on the distribution branch.
+
 ## Deploy with Vercel and Render
 
 The repository contains `vercel.json` and `render.yaml` for deployment. Vercel serves the built web app and forwards `/api/*` requests to Render. Render runs the API and uses a persistent disk for the database, uploaded archives, and analysis workspaces.
@@ -424,10 +441,10 @@ Vajra does not currently have built-in user sign-in or API access control. Treat
 
 ## More project notes
 
-- [Team PRD](docs/VAJRA_TEAM_PRD.md)
-- [Design notes](docs/DESIGN.md)
-- [Engine notes](packages/engine/README.md)
-- [Shared contracts and adapter guidance](packages/contracts/README.md)
-- [Project roadmap](docs/ROADMAP.md)
-- [Hackathon summary](docs/HACKATHON.md)
+- [Team PRD](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/docs/VAJRA_TEAM_PRD.md)
+- [Design notes](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/docs/DESIGN.md)
+- [Engine notes](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/packages/engine/README.md)
+- [Shared contracts and adapter guidance](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/packages/contracts/README.md)
+- [Project roadmap](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/docs/ROADMAP.md)
+- [Hackathon summary](https://github.com/Rudra-choudhary/VAJRA/blob/codex/cli-guard/docs/HACKATHON.md)
 
