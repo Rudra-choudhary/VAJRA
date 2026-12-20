@@ -6,8 +6,6 @@ import type {
   FileDetail,
 } from "@vajra/contracts";
 import { HttpVajraClient } from "./api/client.js";
-import { MockVajraClient } from "./api/mockClient.js";
-import { FIXTURES, type FixtureId } from "./api/fixtures/index.js";
 import { Header, type NavTab } from "./components/Header.js";
 import { AnalysisInput } from "./components/AnalysisInput.js";
 import { ProgressView } from "./components/ProgressView.js";
@@ -23,17 +21,13 @@ import { HistoryView } from "./components/HistoryView.js";
 import { WatchlistView } from "./components/WatchlistView.js";
 import { Button, LoadingState } from "./components/Common.js";
 
-export const App: React.FC = () => {
-  const [transportMode, setTransportMode] = useState<"mock" | "live">("mock");
+export function Dashboard({ provider }: { provider: string }) {
   const [activeTab, setActiveTab] = useState<NavTab>("review");
-  const [selectedFixtureId, setSelectedFixtureId] =
-    useState<FixtureId>("suspicious");
   const [serverOnline, setServerOnline] = useState<boolean | null>(null);
 
   // Active transports
-  const mockClient = useMemo(() => new MockVajraClient(), []);
   const httpClient = useMemo(() => new HttpVajraClient(), []);
-  const activeTransport = transportMode === "live" ? httpClient : mockClient;
+  const activeTransport = httpClient;
 
   // Analysis State
   const [currentJob, setCurrentJob] = useState<AnalysisJob | null>(null);
@@ -76,23 +70,6 @@ export const App: React.FC = () => {
     };
   }, [httpClient]);
 
-  // Load initial fixture or update when selected fixture changes
-  useEffect(() => {
-    if (transportMode === "mock") {
-      mockClient.setFixture(selectedFixtureId);
-      const fixtureData = FIXTURES[selectedFixtureId];
-      if (fixtureData) {
-        setCurrentJob(fixtureData.job);
-        const firstFile = fixtureData.job.report?.files[0];
-        if (firstFile) {
-          setSelectedFileId(firstFile.id);
-        } else {
-          setSelectedFileId(null);
-        }
-      }
-    }
-  }, [transportMode, selectedFixtureId, mockClient]);
-
   // Load File Detail whenever selectedFileId changes
   useEffect(() => {
     let isCancelled = false;
@@ -132,7 +109,6 @@ export const App: React.FC = () => {
   // Poll running jobs in live mode every 2000ms until terminal status
   useEffect(() => {
     if (
-      transportMode !== "live" ||
       !currentJob ||
       (currentJob.status !== "queued" && currentJob.status !== "running")
     ) {
@@ -161,7 +137,7 @@ export const App: React.FC = () => {
       isCancelled = true;
       clearInterval(pollInterval);
     };
-  }, [transportMode, currentJob?.id, currentJob?.status, httpClient]);
+  }, [currentJob?.id, currentJob?.status, httpClient]);
 
   // Handle Analysis Submission
   const handleSubmitAnalysis = async (request: AnalysisRequest) => {
@@ -169,20 +145,12 @@ export const App: React.FC = () => {
     setJobError(null);
     try {
       const submission = await activeTransport.submitAnalysis(request);
-      if (activeTransport.isMock) {
-        // In mock mode, immediately load the active fixture
-        const job = await activeTransport.getAnalysis(submission.id);
-        setCurrentJob(job);
-        const firstFile = job.report?.files[0];
-        if (firstFile) setSelectedFileId(firstFile.id);
-      } else {
-        // In live mode, set queued state and begin polling
-        setCurrentJob({
-          id: submission.id,
-          status: "queued",
-          stage: "queued",
-        });
-      }
+      // In live mode, set queued state and begin polling
+      setCurrentJob({
+        id: submission.id,
+        status: "queued",
+        stage: "queued",
+      });
       setActiveTab("review");
     } catch (err: any) {
       setJobError(err.message || "Analysis submission failed.");
@@ -221,15 +189,6 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleToggleTransport = () => {
-    const nextMode = transportMode === "live" ? "mock" : "live";
-    setTransportMode(nextMode);
-    setCurrentJob(null);
-    setSelectedFileId(null);
-    setFileDetail(null);
-    setJobError(null);
-  };
-
   const handleRetryJob = async () => {
     if (currentJob?.report?.request) {
       await handleSubmitAnalysis(currentJob.report.request);
@@ -254,10 +213,7 @@ export const App: React.FC = () => {
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        isMock={transportMode === "mock"}
-        onToggleTransport={handleToggleTransport}
-        selectedFixtureId={selectedFixtureId}
-        onSelectFixture={setSelectedFixtureId}
+        provider={provider}
         serverOnline={serverOnline}
       />
 
@@ -270,10 +226,6 @@ export const App: React.FC = () => {
                 transport={activeTransport}
                 onSubmit={handleSubmitAnalysis}
                 isSubmitting={isSubmitting}
-                onSelectFixture={(id) => {
-                  setSelectedFixtureId(id);
-                  if (transportMode !== "mock") setTransportMode("mock");
-                }}
               />
             )}
 
@@ -306,10 +258,7 @@ export const App: React.FC = () => {
                   />
                 </div>
 
-                <ReportOverview
-                  report={currentJob.report}
-                  isMock={transportMode === "mock"}
-                />
+                <ReportOverview report={currentJob.report} isMock={false} />
 
                 {/* Split Review Workspace: Left = Searchable File List, Right = Diff & Evidence */}
                 <div className="review-split-layout">
@@ -331,7 +280,7 @@ export const App: React.FC = () => {
                       onStatusFilterChange={setStatusFilter}
                       findingsOnly={findingsOnly}
                       onFindingsOnlyChange={setFindingsOnly}
-                      isMock={transportMode === "mock"}
+                      isMock={false}
                     />
                   </aside>
 
@@ -345,7 +294,7 @@ export const App: React.FC = () => {
                       isLoading={isLoadingDetail}
                       error={detailError}
                       highlightRange={highlightRange}
-                      isMock={transportMode === "mock"}
+                      isMock={false}
                     />
 
                     <EvidenceReview
@@ -399,6 +348,8 @@ export const App: React.FC = () => {
       <footer className="license-footer">
         <span>VAJRA · Earlier MIT code retains its original permissions.</span>
         <nav aria-label="Software licenses">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
           <a href="/LICENSE-MIT.txt">MIT notice</a>
           <a href="/LICENSE.txt">Terms for new work</a>
           {import.meta.env.PROD && (
@@ -408,4 +359,4 @@ export const App: React.FC = () => {
       </footer>
     </div>
   );
-};
+}

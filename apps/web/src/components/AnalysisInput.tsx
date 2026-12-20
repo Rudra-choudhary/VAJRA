@@ -6,37 +6,30 @@ import {
   type FormValidationErrors,
 } from "../utils/validation.js";
 import { Button } from "./Common.js";
-import type { FixtureId } from "../api/fixtures/index.js";
 
 export interface AnalysisInputProps {
   transport: VajraTransport;
   onSubmit: (request: AnalysisRequest) => Promise<void>;
   isSubmitting: boolean;
-  onSelectFixture?: (id: FixtureId) => void;
 }
 
 export const AnalysisInput: React.FC<AnalysisInputProps> = ({
   transport,
   onSubmit,
   isSubmitting,
-  onSelectFixture,
 }) => {
   const [artifactKind, setArtifactKind] = useState<"npm" | "upload">("npm");
-  const [npmName, setNpmName] = useState("demo-package");
-  const [npmVersion, setNpmVersion] = useState("1.0.0");
+  const [npmName, setNpmName] = useState("");
+  const [npmVersion, setNpmVersion] = useState("");
   const [packageFile, setPackageFile] = useState<File | null>(null);
   const [uploadPackageId, setUploadPackageId] = useState("");
   const [isUploadingPackage, setIsUploadingPackage] = useState(false);
 
   const [sourceKind, setSourceKind] = useState<"auto" | "github" | "upload">(
-    "github",
+    "auto",
   );
-  const [githubUrl, setGithubUrl] = useState(
-    "https://github.com/example/demo-package",
-  );
-  const [githubCommit, setGithubCommit] = useState(
-    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  );
+  const [githubUrl, setGithubUrl] = useState("");
+  const [githubCommit, setGithubCommit] = useState("");
   const [packageRoot, setPackageRoot] = useState("");
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [uploadSourceId, setUploadSourceId] = useState("");
@@ -50,6 +43,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadPackageId("");
     setPackageFile(file);
     setIsUploadingPackage(true);
     setErrors((prev) => ({ ...prev, uploadPackageId: undefined }));
@@ -71,6 +65,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadSourceId("");
     setSourceFile(file);
     setIsUploadingSource(true);
     setErrors((prev) => ({ ...prev, uploadSourceId: undefined }));
@@ -118,24 +113,6 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
     }
   };
 
-  const loadPreset = (
-    preset: "clean" | "suspicious" | "partial" | "failed",
-  ) => {
-    setArtifactKind("npm");
-    setNpmName("demo-package");
-    setNpmVersion("1.0.0");
-    setSourceKind("github");
-    setGithubUrl("https://github.com/example/demo-package");
-    setGithubCommit("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-    setPackageRoot("");
-    setErrors({});
-    setSubmitError(null);
-
-    if (onSelectFixture) {
-      onSelectFixture(preset);
-    }
-  };
-
   return (
     <section
       className="card analysis-input-card"
@@ -151,40 +128,6 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
             discrepancy and tampering.
           </p>
         </div>
-
-        {transport.isMock && (
-          <div className="preset-buttons" aria-label="Demo presets">
-            <span className="preset-label">Load Preset:</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => loadPreset("clean")}
-            >
-              Clean
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm text-danger"
-              onClick={() => loadPreset("suspicious")}
-            >
-              Suspicious
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm text-warning"
-              onClick={() => loadPreset("partial")}
-            >
-              Partial
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => loadPreset("failed")}
-            >
-              Error
-            </button>
-          </div>
-        )}
       </div>
 
       <form onSubmit={handleSubmit} noValidate>

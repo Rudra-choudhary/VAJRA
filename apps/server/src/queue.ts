@@ -4,29 +4,34 @@ import { join } from "node:path";
 import type { FastifyBaseLogger } from "fastify";
 import { analyze, createOllamaClient } from "@vajra/engine";
 import { IngestionError } from "@vajra/ingestion";
-import type { IngestionAdapter, AnalysisJob, AnalysisRequest } from "@vajra/contracts";
-import type { Storage } from "@vajra/storage";
+import type {
+  IngestionAdapter,
+  AnalysisJob,
+  AnalysisRequest,
+} from "@vajra/contracts";
+import type { Store } from "./mongo.js";
 import type { ServerConfig } from "./config.js";
 import { toApiError } from "./errors.js";
 
+let queue: Promise<void> = Promise.resolve();
 export interface JobManager {
-  submit(request: AnalysisRequest): AnalysisJob;
-  get(id: string): AnalysisJob | null;
-  recoverInterrupted(): void;
+  submit(request: AnalysisRequest): Promise<AnalysisJob>;
+  get(id: string): Promise<AnalysisJob | null>;
+  recoverInterrupted(): Promise<void>;
+  busy(): boolean;
 }
 
 /**
- * Creates a sequential in-process analysis job queue backed by SQLite storage.
+ * Creates a sequential in-process analysis job queue with a shared concurrency limit.
  */
 export function createJobManager(deps: {
   config: ServerConfig;
-  storage: Storage;
+  storage: Store;
   ingestion: IngestionAdapter;
   logger: FastifyBaseLogger;
 }): JobManager {
   const { config, storage, ingestion, logger } = deps;
   const jobs = new Map<string, AnalysisJob>();
-  let queue: Promise<void> = Promise.resolve();
 
   function enqueue(fn: () => Promise<void>): void {
     queue = queue.then(fn).catch((err) => {
@@ -57,18 +62,20 @@ export function createJobManager(deps: {
     const activeJob = jobs.get(id)!;
     activeJob.status = "running";
     activeJob.stage = "retrieving";
-    storage.saveJob(activeJob);
+    await storage.saveJob(activeJob);
 
     try {
       const report = await analyze(
         request,
         {
           analysisId: id,
+          allowCore: true,
+          signal: AbortSignal.timeout(240000),
           ingestion,
           workspaceDir: join(config.workspaceDir, id),
           resolveUpload,
           saveFileDetail: async (aid, detail) => {
-            storage.saveFileDetail(aid, detail.file.id, detail);
+            await storage.saveFileDetail(aid, detail.file.id, detail);
           },
           ...(config.modelId.toLowerCase() !== "none"
             ? {
@@ -81,22 +88,22 @@ export function createJobManager(deps: {
         },
         async (stage) => {
           activeJob.stage = stage;
-          storage.saveJob(activeJob);
+          await storage.saveJob(activeJob);
         },
       );
 
-      storage.saveReport(report);
+      await storage.saveReport(report);
       activeJob.report = report;
       activeJob.status =
         report.status === "completed" ? "completed" : "partial";
       activeJob.stage = "done";
-      storage.saveJob(activeJob);
+      await storage.saveJob(activeJob);
 
-      const watched = storage
-        .listWatch()
-        .find((entry) => entry.name === report.artifact.name);
+      const watched = (await storage.listWatch()).find(
+        (entry) => entry.name === report.artifact.name,
+      );
       if (watched) {
-        storage.upsertWatch({
+        await storage.upsertWatch({
           ...watched,
           lastCheckedAt: report.createdAt,
           lastVersion: report.artifact.version ?? null,
@@ -106,30 +113,45 @@ export function createJobManager(deps: {
         });
       }
     } catch (err: unknown) {
+      delete activeJob.report;
       activeJob.status = "failed";
       activeJob.error = toApiError(err);
-      storage.saveJob(activeJob);
+      await storage.saveJob(activeJob);
     }
   }
 
   return {
-    submit(request) {
+    busy() {
+      return jobs.size > 0;
+    },
+    async submit(request) {
+      if (jobs.size >= 5)
+        throw Object.assign(Error("Review queue is full"), { statusCode: 429 });
       const id = randomUUID();
       const job: AnalysisJob = { id, status: "queued", stage: "queued" };
       jobs.set(id, job);
-      storage.saveJob(job);
-      enqueue(() => runJob(id, request));
+      try {
+        await storage.saveJob(job);
+      } catch (e) {
+        jobs.delete(id);
+        throw e;
+      }
+      enqueue(() =>
+        runJob(id, request).finally(() => {
+          jobs.delete(id);
+        }),
+      );
       return job;
     },
 
-    get(id) {
+    async get(id) {
       const job = jobs.get(id) ?? storage.getJob(id);
-      if (job) jobs.set(id, job);
+
       return job;
     },
 
-    recoverInterrupted() {
-      for (const j of storage.listJobs(1000, null).items) {
+    async recoverInterrupted() {
+      for (const j of (await storage.listJobs(1000, null)).items) {
         if (j.status === "running" || j.status === "queued") {
           j.status = "failed";
           j.error = {
@@ -137,7 +159,7 @@ export function createJobManager(deps: {
             message: "server restarted",
             retryable: true,
           };
-          storage.saveJob(j);
+          await storage.saveJob(j);
         }
       }
     },

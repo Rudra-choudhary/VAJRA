@@ -1,0 +1,170 @@
+.welcome,
+.policy {
+  width: min(1150px, 90%);
+  margin: auto;
+  color: #102f30;
+}
+.welcome header,
+.welcome-links,
+.welcome nav,
+.wordmark,
+.providers,
+#install > div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.welcome header {
+  justify-content: space-between;
+  padding: 24px 0;
+  border-bottom: 1px solid #cfdbdd;
+}
+.welcome a,
+.policy a {
+  color: #11665b;
+  text-underline-offset: 4px;
+}
+.welcome .wordmark,
+.policy .wordmark {
+  font-size: 21px;
+  letter-spacing: 0.12em;
+  font-weight: 850;
+  gap: 9px;
+  text-decoration: none;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding: clamp(38px, 7vw, 98px) 0;
+}
+.intro h1 {
+  font-size: clamp(40px, 5vw, 72px);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  margin: 20px 0;
+}
+.intro em {
+  color: #087765;
+  font-style: normal;
+}
+.intro small {
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.12em;
+}
+.intro > div > p {
+  font-size: 18px;
+  max-width: 50ch;
+  color: #466066;
+  line-height: 1.55;
+}
+.providers {
+  margin: 32px 0 14px;
+  gap: 10px;
+}
+.providers a,
+.welcome button {
+  border: 1px solid #b2c8c9;
+  cursor: pointer;
+  padding: 13px 18px;
+  border-radius: 8px;
+  background: white;
+  color: #123636;
+  font-weight: 650;
+  text-decoration: none;
+}
+.providers a:first-child,
+.welcome button {
+  background: #103e3c;
+  color: white;
+}
+.providers a:hover,
+.welcome button:hover {
+  box-shadow: 0 0 0 3px #7bb0a9;
+}
+.intro > div > .note {
+  font-size: 13px;
+}
+.intro aside {
+  padding: clamp(24px, 3vw, 46px);
+  background: #103e3c;
+  color: white;
+  border-radius: 20px;
+  box-shadow: 0 16px 36px #144f4515;
+}
+.intro aside small,
+.intro b {
+  color: #d5fc91;
+}
+.intro article {
+  display: flex;
+  gap: 20px;
+  border-top: 1px solid #35615f;
+  margin-top: 22px;
+  padding-top: 22px;
+}
+.intro b {
+  font: 16px var(--font-mono);
+}
+.intro h2 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.intro article p {
+  margin-top: 7px;
+  line-height: 1.55;
+  color: #c3dcd7;
+}
+#install {
+  padding: 28px clamp(18px, 3vw, 40px);
+  background: white;
+  border: 1px solid #ccdcde;
+  border-radius: 16px;
+}
+#install p {
+  margin-top: 10px;
+  color: #425c60;
+  line-height: 1.6;
+}
+#install > div {
+  margin: 18px 0;
+  padding: 14px;
+  background: #eef4f4;
+  border-radius: 10px;
+}
+#install code {
+  font: 14px var(--font-mono);
+  overflow-wrap: anywhere;
+  flex: 1 1 300px;
+}
+.welcome-links {
+  padding: 28px 0;
+  font-size: 14px;
+}
+.policy {
+  max-width: 720px;
+  padding: 46px 0;
+  line-height: 1.75;
+}
+.policy h1,
+.policy h2 {
+  margin: 26px 0 8px;
+}
+@media (max-width: 850px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .welcome nav {
+    font-size: 14px;
+  }
+  .welcome header {
+    gap: 12px;
+  }
+  .providers a {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}

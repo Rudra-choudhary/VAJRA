@@ -1,26 +1,17 @@
 import React from "react";
-import type { FixtureId } from "../api/fixtures/index.js";
-import { FIXTURES } from "../api/fixtures/index.js";
-
 export type NavTab = "review" | "history" | "watchlist";
 
 export interface HeaderProps {
   activeTab: NavTab;
   onTabChange: (tab: NavTab) => void;
-  isMock: boolean;
-  onToggleTransport: () => void;
-  selectedFixtureId: FixtureId;
-  onSelectFixture: (id: FixtureId) => void;
+  provider: string;
   serverOnline: boolean | null;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   activeTab,
   onTabChange,
-  isMock,
-  onToggleTransport,
-  selectedFixtureId,
-  onSelectFixture,
+  provider,
   serverOnline,
 }) => {
   return (
@@ -39,77 +30,41 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="header-controls">
-          <div className="transport-mode-card">
-            <div className="transport-status">
-              <span
-                className={`status-dot ${isMock ? "dot-fixture" : serverOnline ? "dot-online" : "dot-offline"}`}
-                aria-hidden="true"
-              />
-              <span className="transport-label">
-                {isMock ? (
-                  <strong className="text-warning">Demo mode</strong>
-                ) : (
-                  <span>
-                    Live API:{" "}
-                    <strong>
-                      {serverOnline === null
-                        ? "Checking…"
-                        : serverOnline
-                          ? "Connected"
-                          : "Unreachable"}
-                    </strong>
-                  </span>
-                )}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-outline btn-sm mode-toggle-btn"
-              onClick={onToggleTransport}
-              title={
-                isMock
-                  ? "Switch to live API (/api)"
-                  : "Switch to contract fixtures"
+          <span className="transport-status">
+            <span
+              className={
+                serverOnline
+                  ? "status-dot dot-online"
+                  : "status-dot dot-offline"
               }
+            />
+            {serverOnline === null
+              ? "Checking API"
+              : serverOnline
+                ? "Connected"
+                : "Offline"}
+          </span>
+          {provider === "local" ? (
+            <span>Local workspace</span>
+          ) : (
+            <button
+              className="btn btn-outline btn-sm"
+              onClick={async () => {
+                try {
+                  const res = await fetch("/api/logout", { method: "POST" });
+                  if (res.ok || res.status === 401) {
+                    location.replace("/");
+                    return;
+                  }
+                } catch {}
+                alert("Sign-out failed. Check your connection and retry.");
+              }}
             >
-              {isMock ? "Live API" : "Demo data"}
+              Sign out · {provider === "github" ? "GitHub" : "Google"}
             </button>
-          </div>
-
-          {isMock && (
-            <div className="fixture-picker">
-              <label htmlFor="fixture-select" className="fixture-label">
-                Example:
-              </label>
-              <select
-                id="fixture-select"
-                className="select-input select-sm"
-                value={selectedFixtureId}
-                onChange={(e) => onSelectFixture(e.target.value as FixtureId)}
-              >
-                {Object.entries(FIXTURES).map(([id, fix]) => (
-                  <option key={id} value={id}>
-                    {fix.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           )}
         </div>
       </div>
-
-      {isMock && (
-        <div className="fixture-notice-banner" role="status">
-          <span className="notice-icon" aria-hidden="true">
-            ⓘ
-          </span>
-          <span className="notice-text">
-            <strong>Demo data only.</strong> No live package or model analysis was run.
-          </span>
-        </div>
-      )}
-
       <nav className="header-nav" aria-label="Main Navigation">
         <div className="nav-tabs" role="tablist">
           <button

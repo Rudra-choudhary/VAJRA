@@ -1,34 +1,36 @@
 import type { FastifyInstance } from "fastify";
 import { AnalysisRequestSchema } from "@vajra/contracts";
 import { renderMarkdown } from "@vajra/reports";
-import type { Storage } from "@vajra/storage";
-import type { JobManager } from "../queue.js";
+import type { Scope } from "../workspaces.js";
+
 import { sendError } from "../errors.js";
 
 /** Registers analysis submission, status, listing, file-detail, and export routes. */
 export function registerAnalysisRoutes(
   app: FastifyInstance,
-  deps: { storage: Storage; jobManager: JobManager },
+  scope: Scope,
 ): void {
-  const { storage, jobManager } = deps;
-
   /** Queue a new package integrity analysis job. */
-  app.post("/api/analyses", async (req, reply) => {
-    const parsed = AnalysisRequestSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(reply, 400, "INVALID_REQUEST", parsed.error.message);
-    }
+  app.post(
+    "/api/analyses",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const parsed = AnalysisRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(reply, 400, "INVALID_REQUEST", parsed.error.message);
+      }
 
-    const job = jobManager.submit(parsed.data);
-    reply.code(202);
-    return { id: job.id, status: job.status, stage: job.stage };
-  });
+      const job = await scope(req).jobManager.submit(parsed.data);
+      reply.code(202);
+      return { id: job.id, status: job.status, stage: job.stage };
+    },
+  );
 
   /** Retrieve the current state (and report if terminal) of an analysis job. */
   app.get<{ Params: { id: string } }>(
     "/api/analyses/:id",
     async (req, reply) => {
-      const job = jobManager.get(req.params.id);
+      const job = await scope(req).jobManager.get(req.params.id);
       if (!job) {
         return sendError(reply, 404, "NOT_FOUND", "job not found");
       }
@@ -40,9 +42,15 @@ export function registerAnalysisRoutes(
   app.get<{ Querystring: { limit?: string; cursor?: string } }>(
     "/api/analyses",
     async (req) => {
-      const limit = Number(req.query.limit ?? 20);
+      const limit = Math.max(
+        1,
+        Math.min(50, Math.floor(Number(req.query.limit)) || 20),
+      );
       const cursor = req.query.cursor ?? null;
-      const { items } = storage.listJobs(limit, cursor);
+      const { items, nextCursor } = await scope(req).storage.listJobs(
+        limit,
+        cursor,
+      );
       return {
         items: items.map((j) => ({
           id: j.id,
@@ -52,7 +60,7 @@ export function registerAnalysisRoutes(
           createdAt: j.report?.createdAt ?? new Date().toISOString(),
           findingCount: j.report?.findings?.length ?? 0,
         })),
-        nextCursor: null,
+        nextCursor,
       };
     },
   );
@@ -62,7 +70,7 @@ export function registerAnalysisRoutes(
     "/api/analyses/:id/files/:fileId",
     async (req, reply) => {
       const { id, fileId } = req.params;
-      const detail = storage.getFileDetail(id, fileId);
+      const detail = await scope(req).storage.getFileDetail(id, fileId);
       if (!detail) {
         return sendError(reply, 404, "NOT_FOUND", "file not found");
       }
@@ -76,7 +84,7 @@ export function registerAnalysisRoutes(
     async (req, reply) => {
       const { id } = req.params;
       const format = req.query.format ?? "json";
-      const report = storage.getReport(id);
+      const report = await scope(req).storage.getReport(id);
       if (!report) {
         return sendError(reply, 404, "NOT_FOUND", "report not found");
       }

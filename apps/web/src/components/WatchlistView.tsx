@@ -141,7 +141,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
               Monitored Packages ({items.length})
             </h3>
             <p className="card-subtitle">
-              Scheduled monitoring records release state and digests.
+              Reviewing a watched release updates its version and digest.
             </p>
           </div>
 

@@ -48,6 +48,12 @@ export class HttpVajraClient implements VajraTransport {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
+  private async fetchApi(url: string, init?: RequestInit) {
+    const response = await fetch(url, init);
+    if (response.status === 401 && typeof window !== "undefined")
+      window.location.replace("/?signin=expired");
+    return response;
+  }
   private async handleResponse<T>(
     res: Response,
     schema?: z.ZodType<T>,
@@ -95,7 +101,7 @@ export class HttpVajraClient implements VajraTransport {
     formData.append("purpose", purpose);
     formData.append("file", file);
 
-    const res = await fetch(`${this.baseUrl}/api/uploads`, {
+    const res = await this.fetchApi(`${this.baseUrl}/api/uploads`, {
       method: "POST",
       body: formData,
     });
@@ -106,7 +112,7 @@ export class HttpVajraClient implements VajraTransport {
     request: AnalysisRequest,
   ): Promise<{ id: string; status: "queued" }> {
     const validatedRequest = AnalysisRequestSchema.parse(request);
-    const res = await fetch(`${this.baseUrl}/api/analyses`, {
+    const res = await this.fetchApi(`${this.baseUrl}/api/analyses`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(validatedRequest),
@@ -115,7 +121,7 @@ export class HttpVajraClient implements VajraTransport {
   }
 
   async getAnalysis(id: string): Promise<AnalysisJob> {
-    const res = await fetch(
+    const res = await this.fetchApi(
       `${this.baseUrl}/api/analyses/${encodeURIComponent(id)}`,
     );
     const raw: unknown = await this.handleResponse(res);
@@ -147,7 +153,7 @@ export class HttpVajraClient implements VajraTransport {
 
     const qs = query.toString();
     const url = `${this.baseUrl}/api/analyses${qs ? `?${qs}` : ""}`;
-    const res = await fetch(url);
+    const res = await this.fetchApi(url);
     const raw: unknown = await this.handleResponse(res);
 
     // Normalize SQL nulls to undefined for contract schema compatibility
@@ -171,7 +177,7 @@ export class HttpVajraClient implements VajraTransport {
 
   async getFileDetail(analysisId: string, fileId: string): Promise<FileDetail> {
     const url = `${this.baseUrl}/api/analyses/${encodeURIComponent(analysisId)}/files/${encodeURIComponent(fileId)}`;
-    const res = await fetch(url);
+    const res = await this.fetchApi(url);
     return this.handleResponse(res, FileDetailSchema);
   }
 
@@ -180,7 +186,7 @@ export class HttpVajraClient implements VajraTransport {
     format: "json" | "markdown",
   ): Promise<{ blob: Blob; filename: string }> {
     const url = `${this.baseUrl}/api/analyses/${encodeURIComponent(analysisId)}/export?format=${encodeURIComponent(format)}`;
-    const res = await fetch(url);
+    const res = await this.fetchApi(url);
     if (!res.ok) {
       await this.handleResponse(res); // Will throw structured VajraApiError
     }
@@ -197,12 +203,12 @@ export class HttpVajraClient implements VajraTransport {
   }
 
   async listWatchlist(): Promise<ListWatchlistResult> {
-    const res = await fetch(`${this.baseUrl}/api/watchlist`);
+    const res = await this.fetchApi(`${this.baseUrl}/api/watchlist`);
     return this.handleResponse(res, ListWatchlistSchema);
   }
 
   async addToWatchlist(name: string): Promise<WatchEntry> {
-    const res = await fetch(`${this.baseUrl}/api/watchlist`, {
+    const res = await this.fetchApi(`${this.baseUrl}/api/watchlist`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name }),
@@ -211,7 +217,7 @@ export class HttpVajraClient implements VajraTransport {
   }
 
   async removeFromWatchlist(id: string): Promise<void> {
-    const res = await fetch(
+    const res = await this.fetchApi(
       `${this.baseUrl}/api/watchlist/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
@@ -221,7 +227,7 @@ export class HttpVajraClient implements VajraTransport {
   }
 
   async checkHealth(): Promise<{ status: "ok" }> {
-    const res = await fetch(`${this.baseUrl}/api/health`);
+    const res = await this.fetchApi(`${this.baseUrl}/api/health`);
     return this.handleResponse(res, z.object({ status: z.literal("ok") }));
   }
 }
