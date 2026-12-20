@@ -69,7 +69,7 @@ The **minimum viable product (MVP)** answers three questions for a single releas
 | MVP · Source resolution | Use a supplied GitHub commit or source archive, otherwise try release metadata and matching tags. Look for the appropriate package root. | A publisher-supplied gitHead is unverified. Tag-only matches have low confidence. Conflicting tags or ambiguous roots can prevent comparison. |
 | MVP · Comparison | Hash files by path, classify added, removed, modified and identical files, show bounded text differences and coverage. | Cannot reconstruct a build or prove that a minified bundle matches its source semantically. |
 | MVP · Rules and evidence | Check selected new calls, executable additions, environment access and lifecycle changes. Link findings to available evidence. | Cannot observe runtime behavior, reliably detect obfuscation or find every vulnerability. Malicious code already present on both sides can match exactly. |
-| MVP · Review dashboard | Demo uses synthetic examples. Live connects to Fastify, queues work, stores reports in SQLite and displays searchable files, evidence, history and exports. | Demo data says nothing about real packages. No built-in account isolation or distributed job queue. |
+| MVP · Review dashboard | Google and GitHub sign-in open separate workspaces. Fastify queues jobs and saves reports to MongoDB in hosted mode. | Single-process queue. Sessions end on restart. |
 | CLI · Core and AI | Core runs deterministic checks. Ollama can explain selected changes. Use `--require-ai` to reject unavailable inference. | AI can be wrong and cannot override evidence. Core still needs network access for uncached registry scans. |
 | CLI · Dependency review | Resolve named specs independently, or read a v2+ project lock. Check unique direct and nested releases. | Cannot inspect arbitrary edits in the existing node_modules folder, audit private registries or replace a CVE scanner. |
 | CLI · Guarded install | Stage a lock, scan its releases, run npm ci with hooks disabled, check for lock changes and replace project files after success. | Cannot guard every npm invocation. Unsupported project configurations stop the operation. Concurrent edits and local node_modules changes may be lost. |
@@ -199,7 +199,7 @@ For an analysis, Vajra:
 3. Selects the package folder, including the right package folder in a monorepo when it can identify it.
 4. Compares package and source files using SHA-256 hashes and bounded text diffs.
 5. Checks for suspicious differences, such as new network calls, process execution, dynamic code execution, sensitive environment access, changed lifecycle hooks, or executable files that only appear in the package.
-6. Saves the report and file details in SQLite, then displays the results in the web app.
+6. Saves the report and file details in MongoDB (local default SQLite), then displays the results in the web app.
 
 The report separates file status, findings, evidence, and coverage. A finding points to a file and, when available, a line or excerpt. Coverage shows files that were compared, skipped, or limited by processing rules.
 
@@ -242,7 +242,7 @@ Start the web app in a second terminal:
 npm run dev --workspace @vajra/web
 ```
 
-Open `http://127.0.0.1:5173`. The web app opens in **Demo mode** with synthetic sample reports. Click **Live API** in the header to connect it to the local API. Demo reports are examples only. They are not the result of analyzing a real package.
+Open `http://127.0.0.1:5173`. The local dashboard connects to the loopback API automatically. Hosted workspaces require Google or GitHub sign-in.
 
 The local API uses these defaults:
 
@@ -274,7 +274,7 @@ VAJRA_MODEL=none npx tsx apps/server/src/index.ts
 
 ## Analyze a package in the web app
 
-In Live API mode, choose the package and source inputs:
+In the review dashboard, choose the package and source inputs:
 
 ### Published package
 
@@ -397,7 +397,7 @@ The local API currently provides:
 | Download or archive fails | `packages/ingestion/src` | Inspect npm metadata, GitHub availability, tar layout and `limits.ts`. Do not run uploaded code. |
 | AI missing or unexpected | `apps/cli/src/terminal/doctor.ts`, `packages/engine/src/model.ts` | Check the exact tag, endpoint, evidence validation and which process received the environment settings. |
 | Web job stalls | `apps/server/src/routes`, `queue.ts`, `packages/storage` | Check health and the job ID. The server processes one job at a time. A restart can interrupt work. |
-| UI shows a different result | `apps/web/src/api` and `components` | Check Demo versus Live, the proxy target, then inspect the API response and file ID. |
+| UI shows a different result | `apps/web/src/api` and `components` | Check your login provider and the proxy target, then inspect the API response and file ID. |
 | Installed CLI differs from source | `scripts/release` | Rebuild from a clean checkout and run the packaged smoke test. |
 
 Unit tests sit beside modules. `tests/e2e` exercises the service, `tests/fixtures/ingestion` contains archive edge cases and `test-fixtures/package-analysis` contains paired demos. Generated `dist/` files and private server data under `data/` stay out of source commits. Never edit generated JavaScript to fix a TypeScript source bug.
@@ -417,16 +417,7 @@ Run `npm run dist:cli` on a clean macOS or Linux checkout with zip installed. It
 
 ## Deploy with Vercel and Render
 
-The repository contains `vercel.json` and `render.yaml` for deployment. Vercel serves the built web app and forwards `/api/*` requests to Render. Render runs the API and uses a persistent disk for the database, uploaded archives, and analysis workspaces.
-
-1. Create the API service from the Render Blueprint in `render.yaml`.
-2. Confirm its service URL matches the destination in `vercel.json`. If the URL differs, update that destination before deploying the web app.
-3. Import the repository into Vercel with the repository root as the project root. The Vercel config supplies the build and output settings.
-4. Check `/api/health` through the deployed Vercel site after both services are live.
-
-The Render deployment sets `VAJRA_MODEL=none`. Production therefore runs deterministic checks without Ollama or Qwen; local runs still default to Qwen. The Render Blueprint uses a paid Starter service and a 1 GB persistent disk. See [Render's persistent disk documentation](https://render.com/docs/disks) for current requirements and limitations.
-
-Vajra does not currently have built-in user sign-in or API access control. Treat a deployment as a private demo unless an access-control layer is enabled. Protecting the Vercel website alone does not prevent direct requests to the Render API URL. Do not use the deployment for sensitive data or expose it publicly without addressing this.
+Use the [deployment guide](docs/DEPLOY.md) for MongoDB Atlas, provider callback URLs, monitoring and backups. Hosted mode requires HTTPS and both identity providers. Each provider identity has its own report history, uploads and watchlist. Existing ownerless SQLite data stays local. CLI API commands use the local service and do not share a browser login.
 
 ## Limitations and interpretation
 

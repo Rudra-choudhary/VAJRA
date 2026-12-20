@@ -7,6 +7,13 @@ permissions:
   contents: read
 jobs:
   engine:
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

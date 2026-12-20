@@ -55,9 +55,9 @@ function Policy({ privacy }: { privacy: boolean }) {
           <p>
             Reports, source excerpts, file differences and watchlists are stored
             in MongoDB. You can export a report or remove a watch. Hosted
-            archives are temporary. Reviews remain until removed by the
-            operator. Backups may retain earlier copies. Local CLI scans use
-            your machine separately.
+            archives are scheduled for removal after one hour. Reviews remain
+            until removed by the operator. Backups may retain earlier copies.
+            Local CLI scans use your machine separately.
           </p>
         </>
       ) : (
@@ -103,7 +103,7 @@ export function App() {
     let mounted = true;
     fetch("/api/session", {
       cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(90000),
     })
       .then(async (res) => {
         if (res.status === 401) return "guest";

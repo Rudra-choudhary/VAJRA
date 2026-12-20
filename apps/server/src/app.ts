@@ -24,7 +24,7 @@ export async function createApp(
     throw Error("Hosted VAJRA requires MONGODB_URI");
   const app = Fastify({
     logger: env.NODE_ENV !== "test",
-    disableRequestLogging: true,
+    logController: new Fastify.LogController({ disableRequestLogging: true }),
     requestTimeout: 60000,
   });
   await app.register(cookie);
@@ -48,22 +48,20 @@ export async function createApp(
         { route: req.routeOptions.url, status: code, requestId: req.id },
         "API operation failed",
       );
-    reply
-      .code(code)
-      .send({
-        error: {
-          code: "HTTP_" + code,
-          message:
-            code === 429
-              ? "Too many requests. Try again shortly."
-              : code === 413
-                ? "Upload exceeds the size limit."
-                : code >= 500
-                  ? "Service unavailable"
-                  : "Invalid request",
-          retryable: code >= 500 || code === 429,
-        },
-      });
+    reply.code(code).send({
+      error: {
+        code: "HTTP_" + code,
+        message:
+          code === 429
+            ? "Too many requests. Try again shortly."
+            : code === 413
+              ? "Upload exceeds the size limit."
+              : code >= 500
+                ? "Service unavailable"
+                : "Invalid request",
+        retryable: code >= 500 || code === 429,
+      },
+    });
   });
   const client = env.MONGODB_URI
     ? new MongoClient(env.MONGODB_URI, {

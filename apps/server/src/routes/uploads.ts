@@ -56,6 +56,15 @@ export function registerUploadRoutes(app: FastifyInstance, scope: Scope): void {
         throw error;
       }
       const sizeBytes = statSync(filePath).size;
+      if (scope(req).hosted) {
+        setTimeout(
+          () =>
+            void rm(filePath, { force: true }).catch(() =>
+              app.log.warn("Temporary upload cleanup failed"),
+            ),
+          3600000,
+        ).unref();
+      }
       reply.code(201);
       return { uploadId: id, filename: part.filename, sizeBytes };
     },

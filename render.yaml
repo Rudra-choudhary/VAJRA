@@ -2,24 +2,30 @@ services:
   - type: web
     name: vajra-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci --include=dev --ignore-scripts && npm run build
-    startCommand: npx tsx apps/server/src/index.ts
+    startCommand: npm run start:api
     healthCheckPath: /api/health
-    disk:
-      name: vajra-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: "24"
+      - key: NODE_ENV
+        value: production
       - key: HOST
         value: 0.0.0.0
       - key: VAJRA_MODEL
         value: none
-      - key: VAJRA_DB
-        value: /var/data/vajra.db
-      - key: VAJRA_UPLOADS
-        value: /var/data/uploads
-      - key: VAJRA_WORKSPACE
-        value: /var/data/workspaces
+      - key: VAJRA_MONGO_DB
+        value: vajra
+      - key: MONGODB_URI
+        sync: false
+      - key: VAJRA_ORIGIN
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false

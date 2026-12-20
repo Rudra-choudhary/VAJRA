@@ -35,7 +35,7 @@ export function createJobManager(deps: {
 
   function enqueue(fn: () => Promise<void>): void {
     queue = queue.then(fn).catch((err) => {
-      logger.error(err, "Unhandled error in background analysis queue");
+      logger.error("Unhandled error in background analysis queue");
     });
   }
 

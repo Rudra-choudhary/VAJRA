@@ -12,6 +12,7 @@ interface Workspace {
   jobManager: JobManager;
   config: ServerConfig;
   active: number;
+  hosted: boolean;
 }
 export type Scope = (req: FastifyRequest) => Workspace;
 
@@ -65,7 +66,7 @@ export function workspaces(
         logger: app.log,
       });
       if (!db) void jobManager.recoverInterrupted();
-      w = { config, storage, jobManager, active: 0 };
+      w = { config, storage, jobManager, active: 0, hosted: id !== "local" };
       open.set(id, w);
     }
     if (!using.has(req)) {

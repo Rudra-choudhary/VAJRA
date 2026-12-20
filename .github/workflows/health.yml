@@ -1,0 +1,20 @@
+name: Hosted VAJRA availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+permissions:
+  contents: read
+jobs:
+  check:
+    if: vars.VAJRA_SITE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/release/check-deployment.mjs "$SITE"
+        env:
+          SITE: ${{ vars.VAJRA_SITE }}
