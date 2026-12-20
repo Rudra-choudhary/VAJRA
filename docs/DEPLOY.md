@@ -45,3 +45,6 @@ Set the GitHub Actions repository variable VAJRA_SITE to WEB on the default bran
 Before accepting real data, configure a protected external backup destination. Atlas Free lacks managed snapshots. Use MongoDB Database Tools with a protected YAML config holding the URI and a read-only backup user. During a quiet window run `mongodump --config="$BACKUP_CONFIG" --db=vajra --gzip --archive="$BACKUP_FILE"` to a private encrypted volume. Do not upload backups to public CI artifacts. Verify a restore against a separate empty test database with `mongorestore --config="$RESTORE_CONFIG" --archive="$BACKUP_FILE" --gzip --nsFrom='vajra.*' --nsTo='vajra_restore.*'`. Compare counts and sample exports. Protect and rotate backups under an agreed retention policy. No live backup schedule is provisioned by committing this guide.
 
 To roll back, restore matching frontend and API revisions with the same account isolation. If no protected version is available, disable hosted access during recovery. Never expose a legacy unauthenticated backend to hosted user data.
+
+## Initial Render provisioning
+Use `node --import tsx scripts/release/render.mjs` with Node 24. During setup `/live` checks the process only. Missing credentials disable the workspace and return 503 on every other path. Require `/api/health` and the deployment smoke test before announcing availability.

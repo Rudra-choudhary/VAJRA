@@ -8,8 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
       - uses: actions/cache/restore@v4
         with:
           path: data/vajra.db

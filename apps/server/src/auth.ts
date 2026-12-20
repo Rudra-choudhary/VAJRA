@@ -74,7 +74,7 @@ export function authentication(
       .header("X-Content-Type-Options", "nosniff")
       .header("Referrer-Policy", "no-referrer");
     const path = req.routeOptions.url;
-    if (path === "/api/health") return;
+    if (path === "/api/health" || path === "/live") return;
     if (local) {
       if (
         !["127.0.0.1", "localhost", "[::1]", "::1"].includes(req.hostname) ||

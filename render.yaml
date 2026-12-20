@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev --ignore-scripts && npm run build
-    startCommand: npm run start:api
+    startCommand: node --import tsx scripts/release/render.mjs
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
