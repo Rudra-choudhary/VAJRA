@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "description": "Review npm releases against source",
+  "homepage": "https://github.com/Rudra-choudhary/VAJRA",
+  "license": {
+    "identifier": "Proprietary",
+    "url": "https://github.com/Rudra-choudhary/VAJRA/blob/distribution/LICENSE"
+  },
+  "depends": "nodejs",
+  "url": "https://raw.githubusercontent.com/Rudra-choudhary/VAJRA/distribution/v0.1.0/vajra-0.1.0.zip",
+  "hash": "ec2170f78a4512ee3b7af31ce8488922e11d0b6c8770571ed1e66a7f7fc1d414",
+  "bin": "vajra.cmd"
+}

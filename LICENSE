@@ -1,0 +1,47 @@
+VAJRA licensing and contribution terms, version 1.0
+
+Scope
+
+The work in revision b733ad44b2833312ce001597213d31a18c056145 and its
+MIT-licensed portions wherever retained remain under LICENSE-MIT. That
+notice and permission apply even when code is moved, compiled or bundled.
+No previously granted rights are withdrawn. Third-party components remain
+under their respective terms.
+
+The following VAJRA Source Available License applies only to original
+additions by Rudra Pratap Singh Choudhary after that revision distributed
+under these terms, and to subsequent contributions expressly offered under
+these terms ("Covered Work"). It does not restrict independent code, ideas,
+your own contributions, or rights provided by applicable law.
+
+Copyright (c) 2026 Rudra Pratap Singh Choudhary and contributing authors
+
+1. Each copyright holder grants you a nonexclusive, worldwide, royalty-free
+right to download, build, install and run the Covered Work as VAJRA, including
+for commercial and internal use, CI checks, and review of other projects.
+Your inputs and generated analysis results are yours to use.
+
+2. You may inspect, fork, copy, modify, test and share changes to the Covered
+Work for the purpose of developing, reviewing and submitting contributions
+to https://github.com/Rudra-choudhary/VAJRA. Mark changed copies and keep
+this license and all applicable notices.
+
+3. You may redistribute unmodified official VAJRA releases, including
+through package managers and mirrors, with these notices intact. You may
+create installation wrappers that only install or launch VAJRA.
+
+4. Other rights are reserved. Incorporating Covered Work in another
+project, offering it as a hosted service to others, distributing independent
+forks, or repackaging it as another product requires prior written
+permission from the relevant rights holders. Request permission through
+the project's GitHub issues. Silence is not consent.
+
+5. No trademark rights are granted beyond identifying VAJRA accurately.
+Permissions terminate if you breach these conditions. Nothing here reduces
+rights granted by LICENSE-MIT or any third-party license.
+
+6. THE COVERED WORK IS PROVIDED AS IS, WITHOUT WARRANTIES OF ANY KIND,
+INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR
+NONINFRINGEMENT. TO THE EXTENT PERMITTED BY LAW THE AUTHORS AND RIGHTS
+HOLDERS ARE NOT LIABLE FOR DAMAGES OR OTHER LIABILITY ARISING FROM ITS
+USE OR DISTRIBUTION.
