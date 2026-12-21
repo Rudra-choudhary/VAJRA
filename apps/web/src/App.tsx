@@ -7,6 +7,7 @@ import type {
 } from "@vajra/contracts";
 import { HttpVajraClient } from "./api/client.js";
 import { Header, type NavTab } from "./components/Header.js";
+import { Account } from "./components/Account.js";
 import { AnalysisInput } from "./components/AnalysisInput.js";
 import { ProgressView } from "./components/ProgressView.js";
 import { ReportOverview } from "./components/ReportOverview.js";
@@ -106,7 +107,7 @@ export function Dashboard({ provider }: { provider: string }) {
     };
   }, [currentJob?.id, selectedFileId, activeTransport]);
 
-  // Poll running jobs in live mode every 2000ms until terminal status
+  // Wait for each response before scheduling another poll.
   useEffect(() => {
     if (
       !currentJob ||
@@ -116,10 +117,13 @@ export function Dashboard({ provider }: { provider: string }) {
     }
 
     let isCancelled = false;
-    const pollInterval = setInterval(async () => {
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      let delay = 1000;
       try {
         const updated = await httpClient.getAnalysis(currentJob.id);
         if (!isCancelled) {
+          setJobError(null);
           setCurrentJob(updated);
           if (updated.status === "completed" || updated.status === "partial") {
             const firstFile = updated.report?.files[0];
@@ -128,14 +132,22 @@ export function Dashboard({ provider }: { provider: string }) {
         }
       } catch (err: any) {
         if (!isCancelled) {
-          setJobError(err.message || "Failed to poll job status.");
+          if (err.status === 404) {
+            setJobError("This review is no longer available.");
+            setCurrentJob(null);
+            return;
+          }
+          delay = err.status === 429 ? 15000 : 4000;
+          setJobError("Live updates interrupted. Retrying automatically…");
         }
       }
-    }, 2000);
+      if (!isCancelled) timer = setTimeout(poll, delay);
+    };
+    timer = setTimeout(poll, 350);
 
     return () => {
       isCancelled = true;
-      clearInterval(pollInterval);
+      clearTimeout(timer);
     };
   }, [currentJob?.id, currentJob?.status, httpClient]);
 
@@ -152,9 +164,6 @@ export function Dashboard({ provider }: { provider: string }) {
         stage: "queued",
       });
       setActiveTab("review");
-    } catch (err: any) {
-      setJobError(err.message || "Analysis submission failed.");
-      throw err;
     } finally {
       setIsSubmitting(false);
     }
@@ -198,6 +207,11 @@ export function Dashboard({ provider }: { provider: string }) {
   };
 
   const handleResetAnalysis = () => {
+    setJobError(null);
+    setSearchQuery("");
+    setStatusFilter("all");
+    setFindingsOnly(false);
+    setHighlightRange(undefined);
     setCurrentJob(null);
     setSelectedFileId(null);
     setFileDetail(null);
@@ -218,6 +232,9 @@ export function Dashboard({ provider }: { provider: string }) {
       />
 
       <main id="main-content" className="app-main-container">
+        {activeTab === "account" && provider !== "local" && (
+          <Account provider={provider} />
+        )}
         {activeTab === "review" && (
           <div className="tab-pane review-tab-pane">
             {/* If no job is loaded, show the input form */}

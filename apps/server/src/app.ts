@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import Fastify from "fastify";
 import multipart from "@fastify/multipart";
 import cookie from "@fastify/cookie";
@@ -37,7 +38,8 @@ export async function createApp(
     timeWindow: "1 minute",
     keyGenerator: (req) => identity(req) || req.ip,
   });
-  identity = authentication(app, env, local, http);
+  const auth = authentication(app, env, local, http);
+  identity = auth.identity;
   app.setErrorHandler((err: Error & { statusCode?: number }, req, reply) => {
     const code =
       err.statusCode && err.statusCode >= 400 && err.statusCode < 600
@@ -86,6 +88,38 @@ export async function createApp(
     await db?.command({ ping: 1 });
     return { status: "ok" };
   });
+  if (!local && db) {
+    app.post("/api/account/sign-out-all", async (req, reply) => {
+      auth.revoke(identity(req));
+      return auth.clear(reply).code(204).send();
+    });
+    app.delete<{ Body: { confirmation?: string } }>(
+      "/api/account",
+      async (req, reply) => {
+        const owner = identity(req);
+        const provider = owner.split("-")[0];
+        if (req.body?.confirmation !== "DELETE " + provider)
+          return reply
+            .code(400)
+            .send({ error: "Confirm the current provider" });
+        const w = scope(req);
+        if (w.active > 1 || w.jobManager.busy())
+          return reply.code(409).send({ error: "Workspace busy" });
+        // Block concurrent requests while this single-worker workspace is being erased.
+        w.deleting = true;
+        try {
+          await rm(w.config.uploadDir, { recursive: true, force: true });
+          await rm(w.config.workspaceDir, { recursive: true, force: true });
+          for (const name of ["details", "watch", "jobs"])
+            await db.collection(name).deleteMany({ owner });
+          auth.revoke(owner);
+          return auth.clear(reply).code(204).send();
+        } finally {
+          w.deleting = false;
+        }
+      },
+    );
+  }
   registerUploadRoutes(app, scope);
   registerAnalysisRoutes(app, scope);
   registerWatchlistRoutes(app, scope);

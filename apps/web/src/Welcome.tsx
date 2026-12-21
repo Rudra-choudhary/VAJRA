@@ -55,9 +55,10 @@ function Policy({ privacy }: { privacy: boolean }) {
           <p>
             Reports, source excerpts, file differences and watchlists are stored
             in MongoDB. You can export a report or remove a watch. Hosted
-            archives are scheduled for removal after one hour. Reviews remain
-            until removed by the operator. Backups may retain earlier copies.
-            Local CLI scans use your machine separately.
+            archives are scheduled for removal after one hour. Delete your
+            signed-in workspace in Account to remove saved data and sign out
+            across devices. Backups may retain earlier copies. Local CLI scans
+            use your machine separately.
           </p>
         </>
       ) : (
@@ -156,6 +157,12 @@ export function App() {
             </p>
             {status === "guest" ? (
               <>
+                {location.search === "?deleted=1" && (
+                  <p role="status">
+                    Workspace deleted. Signing in again creates an empty
+                    workspace.
+                  </p>
+                )}
                 {location.search.includes("signin=") && (
                   <p role="alert">
                     Your session expired or sign-in failed. Please try again.

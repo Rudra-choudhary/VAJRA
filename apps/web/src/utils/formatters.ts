@@ -145,17 +145,17 @@ export function getFileStatusMeta(
 export function getStageLabel(stage: Stage): string {
   switch (stage) {
     case "queued":
-      return "Queued in analysis pipeline";
+      return "Waiting to start";
     case "retrieving":
-      return "Retrieving npm artifact and source archive";
+      return "Reading the package";
     case "resolving":
-      return "Resolving source commit and repository mapping";
+      return "Matching the source";
     case "comparing":
-      return "Comparing file inventories and computing diffs";
+      return "Comparing files";
     case "assessing":
-      return "Assessing security rules and contextualizing evidence";
+      return "Reviewing changes";
     case "done":
-      return "Analysis pipeline completed";
+      return "Finalizing the report";
     default:
       return stage;
   }

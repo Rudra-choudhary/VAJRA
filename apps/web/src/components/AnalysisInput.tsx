@@ -120,12 +120,13 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
     >
       <div className="card-header">
         <div>
+          <small className="eyebrow">Package review</small>
           <h2 id="input-heading" className="card-title">
-            Configure Package Analysis
+            Check a package
           </h2>
           <p className="card-subtitle">
-            Compare an npm release against its source repository to detect
-            discrepancy and tampering.
+            See which files changed between the source and the published
+            release.
           </p>
         </div>
       </div>
@@ -133,7 +134,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
       <form onSubmit={handleSubmit} noValidate>
         {/* Section 1: Published Package Artifact */}
         <fieldset className="form-section">
-          <legend className="section-legend">1. Published Artifact</legend>
+          <legend className="section-legend">1. Choose a release</legend>
 
           <div
             className="segmented-control"
@@ -147,7 +148,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
               className={`segment-btn ${artifactKind === "npm" ? "active" : ""}`}
               onClick={() => setArtifactKind("npm")}
             >
-              NPM Registry Package
+              npm registry
             </button>
             <button
               type="button"
@@ -156,10 +157,25 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
               className={`segment-btn ${artifactKind === "upload" ? "active" : ""}`}
               onClick={() => setArtifactKind("upload")}
             >
-              Upload Package Archive (.tgz)
+              Upload .tgz
             </button>
           </div>
 
+          {artifactKind === "npm" && !npmName && !npmVersion && (
+            <button
+              type="button"
+              className="sample-link"
+              disabled={isSubmitting}
+              onClick={() => {
+                setNpmName("is-number");
+                setNpmVersion("7.0.0");
+                setErrors({});
+                setSubmitError(null);
+              }}
+            >
+              Try an example · is-number@7.0.0
+            </button>
+          )}
           {artifactKind === "npm" ? (
             <div className="form-grid-2">
               <div className="form-field">
@@ -259,7 +275,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
 
         {/* Section 2: Source Code Location */}
         <fieldset className="form-section">
-          <legend className="section-legend">2. Source Code Snapshot</legend>
+          <legend className="section-legend">2. Choose the source</legend>
 
           <div
             className="segmented-control"
@@ -273,7 +289,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
               className={`segment-btn ${sourceKind === "auto" ? "active" : ""}`}
               onClick={() => setSourceKind("auto")}
             >
-              Automatic Source Resolution
+              Find automatically
             </button>
             <button
               type="button"
@@ -282,7 +298,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
               className={`segment-btn ${sourceKind === "github" ? "active" : ""}`}
               onClick={() => setSourceKind("github")}
             >
-              Explicit GitHub Commit
+              GitHub commit
             </button>
             <button
               type="button"
@@ -291,16 +307,15 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
               className={`segment-btn ${sourceKind === "upload" ? "active" : ""}`}
               onClick={() => setSourceKind("upload")}
             >
-              Upload Source Archive
+              Upload source
             </button>
           </div>
 
           {sourceKind === "auto" && (
             <div className="info-callout">
               <p>
-                The engine will inspect npm registry metadata, match release
-                tags, and verify commit signatures. If source mapping is
-                ambiguous, the analysis will record the ambiguity.
+                VAJRA looks for the matching commit or release tag. If the match
+                is uncertain, the report explains what could not be verified.
               </p>
             </div>
           )}
@@ -404,8 +419,7 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
             <div className="form-stack">
               <div className="form-field">
                 <label htmlFor="source-upload" className="field-label">
-                  Upload Source Archive (.tgz / .tar.gz){" "}
-                  <span className="req">*</span>
+                  Upload source (.tgz / .tar.gz) <span className="req">*</span>
                 </label>
                 <div className="upload-box">
                   <input
@@ -480,10 +494,10 @@ export const AnalysisInput: React.FC<AnalysisInputProps> = ({
             isLoading={isSubmitting || isUploadingPackage || isUploadingSource}
             disabled={isSubmitting || isUploadingPackage || isUploadingSource}
           >
-            {isSubmitting ? "Submitting Analysis…" : "Run Integrity Analysis"}
+            {isSubmitting ? "Submitting Analysis…" : "Compare files"}
           </Button>
           <span className="action-hint">
-            Deterministic rule check &amp; evidence-bounded model assessment
+            Checks files without running package scripts.
           </span>
         </div>
       </form>

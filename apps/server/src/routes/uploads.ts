@@ -22,6 +22,7 @@ export function registerUploadRoutes(app: FastifyInstance, scope: Scope): void {
     "/api/uploads",
     { config: { rateLimit: { max: 6, timeWindow: "1 minute" } } },
     async (req, reply) => {
+      const workspace = scope(req);
       const part = await req.file();
       if (!part) {
         return sendError(reply, 400, "BAD_REQUEST", "missing file");
@@ -38,7 +39,7 @@ export function registerUploadRoutes(app: FastifyInstance, scope: Scope): void {
       }
 
       const id = randomUUID();
-      const purposeDir = join(scope(req).config.uploadDir, purpose);
+      const purposeDir = join(workspace.config.uploadDir, purpose);
       mkdirSync(purposeDir, { recursive: true });
       const filePath = join(purposeDir, id);
 
@@ -56,7 +57,7 @@ export function registerUploadRoutes(app: FastifyInstance, scope: Scope): void {
         throw error;
       }
       const sizeBytes = statSync(filePath).size;
-      if (scope(req).hosted) {
+      if (workspace.hosted) {
         setTimeout(
           () =>
             void rm(filePath, { force: true }).catch(() =>

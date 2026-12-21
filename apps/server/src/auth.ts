@@ -96,15 +96,13 @@ export function authentication(
     if (path?.startsWith("/api/auth/")) return;
     const session = sessions.get(req.cookies[sessionCookie] ?? "");
     if (!session || session.expires <= Date.now())
-      return reply
-        .code(401)
-        .send({
-          error: {
-            code: "SIGN_IN",
-            message: "Sign in to continue",
-            retryable: false,
-          },
-        });
+      return reply.code(401).send({
+        error: {
+          code: "SIGN_IN",
+          message: "Sign in to continue",
+          retryable: false,
+        },
+      });
     users.set(req, session.owner);
   });
   app.get("/api/session", async (req) => ({
@@ -218,5 +216,13 @@ export function authentication(
         },
       );
     }
-  return (req: FastifyRequest) => users.get(req) ?? "";
+  return {
+    identity: (req: FastifyRequest) => users.get(req) ?? "",
+    revoke: (owner: string) => {
+      for (const [key, session] of sessions)
+        if (session.owner === owner) sessions.delete(key);
+    },
+    clear: (reply: import("fastify").FastifyReply) =>
+      reply.clearCookie(sessionCookie, options),
+  };
 }

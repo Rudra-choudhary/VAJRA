@@ -24,6 +24,8 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
     (finding) => finding.classification === "suspicious_change",
   ).length;
   const inconclusive =
+    report.status === "partial" ||
+    report.coverage.comparedFiles === 0 ||
     report.source.method === "unresolved" ||
     report.source.confidence === "low" ||
     report.coverage.skippedFiles > 0 ||
@@ -32,13 +34,13 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
     suspiciousCount > 0
       ? {
           tone: "danger",
-          title: "Potential tampering detected",
-          detail: `${suspiciousCount} suspicious change${suspiciousCount === 1 ? "" : "s"} found. Review the evidence below; this is not proof of malicious intent.`,
+          title: "Suspicious changes detected",
+          detail: `${suspiciousCount} suspicious change${suspiciousCount === 1 ? "" : "s"} found. Review the evidence before installing. Intent is unknown.`,
         }
       : inconclusive
         ? {
             tone: "warning",
-            title: "Unable to rule out tampering",
+            title: "Comparison incomplete",
             detail:
               "The source match or file inspection is incomplete. Review the limitations and evidence before trusting this package.",
           }
@@ -48,9 +50,9 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
             detail:
               "The checks found no suspicious differences in the files compared. This result is not a safety guarantee.",
           };
-  const hasQwenSummary =
+  const hasModelSummary =
     !isMock && report.model.status === "used" && Boolean(report.model.summary);
-  const summary = hasQwenSummary
+  const summary = hasModelSummary
     ? report.model.summary!
     : suspiciousCount > 0
       ? `Vajra found ${suspiciousCount} suspicious change${suspiciousCount === 1 ? "" : "s"} among ${report.findings.length} total finding${report.findings.length === 1 ? "" : "s"}. It compared ${report.coverage.comparedFiles} of ${report.coverage.totalFiles} files${report.coverage.skippedFiles ? ` and skipped ${report.coverage.skippedFiles}` : ""}. Review the flagged files and evidence; automated checks cannot confirm intent.`
@@ -109,6 +111,16 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
         <div>
           <h3>{verdict.title}</h3>
           <p>{verdict.detail}</p>
+          <p className="next-action">
+            <strong>Next step · </strong>
+            {suspiciousCount
+              ? "Pause installation. Inspect the flagged code and confirm the change with the maintainer."
+              : inconclusive
+                ? unresolved || report.source.confidence === "low"
+                  ? "Run another review with the exact GitHub commit or a trusted source archive."
+                  : "Check the listed limitations and manually inspect files VAJRA could not compare."
+                : "Confirm the package name and version match the dependency you intended to install."}
+          </p>
         </div>
       </section>
 
@@ -119,11 +131,11 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
         <div className="model-summary-heading">
           <h3 id="overall-model-summary-heading">Analysis summary</h3>
           <span>
-            {hasQwenSummary
-              ? `Qwen-generated · ${report.model.id}`
+            {hasModelSummary
+              ? `AI summary · ${report.model.id}`
               : isMock
                 ? "Demo data · rule-based overview"
-                : "Rule-based overview · Qwen summary unavailable"}
+                : "Core checks"}
           </span>
         </div>
         <p>{summary}</p>
@@ -205,6 +217,15 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
         >
           <h3 id="simple-findings-heading">Findings</h3>
           <p className="simple-primary-value">{report.findings.length} total</p>
+          {report.findings.some(
+            (f) => f.ruleId === "packaging_files" && f.severity === "info",
+          ) && (
+            <p className="simple-secondary-value">
+              Some source files fall outside the published file list. Omitting
+              tests or documentation is common. These notes alone do not
+              indicate tampering.
+            </p>
+          )}
           <div className="simple-counts">
             <span className="count-high">{counts.high} high</span>
             <span className="count-medium">{counts.medium} medium</span>

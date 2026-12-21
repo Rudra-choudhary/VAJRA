@@ -123,6 +123,7 @@ export class HttpVajraClient implements VajraTransport {
   async getAnalysis(id: string): Promise<AnalysisJob> {
     const res = await this.fetchApi(
       `${this.baseUrl}/api/analyses/${encodeURIComponent(id)}`,
+      { signal: AbortSignal.timeout(15000) },
     );
     const raw: unknown = await this.handleResponse(res);
 

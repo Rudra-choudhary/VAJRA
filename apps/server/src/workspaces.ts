@@ -12,6 +12,7 @@ interface Workspace {
   jobManager: JobManager;
   config: ServerConfig;
   active: number;
+  deleting?: boolean;
   hosted: boolean;
 }
 export type Scope = (req: FastifyRequest) => Workspace;
@@ -43,7 +44,7 @@ export function workspaces(
     if (!w) {
       if (open.size >= 32) {
         const idle = [...open].find(
-          ([, v]) => !v.active && !v.jobManager.busy(),
+          ([, v]) => !v.active && !v.deleting && !v.jobManager.busy(),
         );
         if (!idle) throw Object.assign(Error("Busy"), { statusCode: 503 });
         idle[1].storage.close();
@@ -69,6 +70,8 @@ export function workspaces(
       w = { config, storage, jobManager, active: 0, hosted: id !== "local" };
       open.set(id, w);
     }
+    if (w.deleting)
+      throw Object.assign(Error("Workspace busy"), { statusCode: 409 });
     if (!using.has(req)) {
       using.set(req, w);
       w.active++;

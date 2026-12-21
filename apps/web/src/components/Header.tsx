@@ -1,5 +1,5 @@
 import React from "react";
-export type NavTab = "review" | "history" | "watchlist";
+export type NavTab = "review" | "history" | "watchlist" | "account";
 
 export interface HeaderProps {
   activeTab: NavTab;
@@ -19,13 +19,14 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="header-top">
         <div className="brand">
           <div className="brand-logo" aria-hidden="true">
-            ⚡
+            <svg width="30" height="34" viewBox="0 0 32 36">
+              <path d="M16 1 30 6v11q0 10-14 18Q2 27 2 17V6z" fill="#11665b" />
+              <path d="M19 5 8 20h7l-2 10 11-15h-7z" fill="#dbff94" />
+            </svg>
           </div>
           <div className="brand-titles">
             <h1 className="brand-name">VAJRA</h1>
-            <span className="brand-tagline">
-              Compare package files with their source
-            </span>
+            <span className="brand-tagline">Package integrity</span>
           </div>
         </div>
 
@@ -94,6 +95,17 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <span>Watchlist</span>
           </button>
+          {provider !== "local" && (
+            <button
+              role="tab"
+              id="tab-account"
+              aria-selected={activeTab === "account"}
+              className={activeTab === "account" ? "nav-tab active" : "nav-tab"}
+              onClick={() => onTabChange("account")}
+            >
+              Account
+            </button>
+          )}
         </div>
       </nav>
     </header>

@@ -17,12 +17,32 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [next, setNext] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  async function loadOlder() {
+    if (!next || more) return;
+    setMore(true);
+    setMoreError(false);
+    try {
+      const page = await transport.listAnalyses({ cursor: next });
+      setItems((prev) => [...prev, ...page.items]);
+      setNext(page.nextCursor);
+    } catch {
+      setMoreError(true);
+    } finally {
+      setMore(false);
+    }
+  }
   const fetchHistory = async () => {
+    setMoreError(false);
+    setNext(null);
     setIsLoading(true);
     setError(null);
     try {
       const res = await transport.listAnalyses();
       setItems(res.items);
+      setNext(res.nextCursor);
     } catch (err: any) {
       setError(err.message || "Failed to load analysis history.");
     } finally {
@@ -42,7 +62,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             Analysis History
           </h2>
           <p className="card-subtitle">
-            Prior package reviews recorded in the persistence store.
+            Open a saved report or check a scan in progress.
           </p>
         </div>
 
@@ -50,9 +70,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           variant="secondary"
           size="sm"
           onClick={fetchHistory}
-          disabled={isLoading}
+          disabled={isLoading || more}
         >
-          🔄 Refresh
+          Refresh
         </Button>
       </div>
 
@@ -89,14 +109,14 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 const statusMeta = getJobStatusBadge(item.status);
                 return (
                   <tr key={item.id}>
-                    <td>
+                    <td data-label="Status">
                       <span
                         className={`status-badge-pill ${statusMeta.className}`}
                       >
                         {statusMeta.symbol} {statusMeta.label}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Package">
                       <div
                         style={{
                           display: "flex",
@@ -115,24 +135,26 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                         {item.id}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Version">
                       <code className="font-mono">{item.version ?? "—"}</code>
                     </td>
-                    <td>
+                    <td data-label="Findings">
                       <span className="findings-count-tag">
                         {item.findingCount}{" "}
                         {item.findingCount === 1 ? "finding" : "findings"}
                       </span>
                     </td>
-                    <td>{formatDate(item.createdAt)}</td>
-                    <td>
+                    <td data-label="Reviewed">{formatDate(item.createdAt)}</td>
+                    <td data-label="">
                       <Button
                         size="sm"
                         variant="primary"
                         onClick={() => onOpenAnalysis(item.id)}
                         title="Load and inspect report"
                       >
-                        Inspect Report ↗
+                        {item.status === "running" || item.status === "queued"
+                          ? "View progress"
+                          : "Open review"}
                       </Button>
                     </td>
                   </tr>
@@ -141,6 +163,18 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             </tbody>
           </table>
         </div>
+      )}
+      {moreError && (
+        <p role="alert">Could not load older reports. Try again.</p>
+      )}
+      {next && (
+        <button
+          className="btn btn-secondary"
+          disabled={more}
+          onClick={loadOlder}
+        >
+          {more ? "Loading…" : "Load older reports"}
+        </button>
       )}
     </section>
   );

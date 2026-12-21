@@ -152,7 +152,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
             onClick={fetchWatchlist}
             disabled={isLoading}
           >
-            🔄 Refresh
+            Refresh
           </Button>
         </div>
 
@@ -187,17 +187,17 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
-                    <td>
+                    <td data-label="Package">
                       <strong className="pkg-name font-mono">
                         {item.name}
                       </strong>
                     </td>
-                    <td>
+                    <td data-label="Version">
                       <code className="font-mono">
                         {item.lastVersion ?? "—"}
                       </code>
                     </td>
-                    <td>
+                    <td data-label="Digest">
                       {item.lastDigest ? (
                         <code className="font-mono" title={item.lastDigest}>
                           {shortHash(item.lastDigest, 6)}
@@ -206,8 +206,10 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                         <span className="text-muted">—</span>
                       )}
                     </td>
-                    <td>{formatDate(item.lastCheckedAt)}</td>
-                    <td>
+                    <td data-label="Checked">
+                      {formatDate(item.lastCheckedAt)}
+                    </td>
+                    <td data-label="Status">
                       {item.lastError ? (
                         <span
                           className="status-badge-pill status-failed"
@@ -225,7 +227,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                         </span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="">
                       <div className="table-actions">
                         {item.lastAnalysisId && (
                           <Button

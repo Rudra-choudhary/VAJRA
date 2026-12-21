@@ -1,0 +1,327 @@
+.vajra-app {
+  --bg-canvas: #f5f8f6;
+  --border-active: #11665b;
+  --border-subtle: #d8e3df;
+  background: var(--bg-canvas);
+  color: #132f2c;
+}
+.vajra-app .header-top,
+.vajra-app .nav-tabs {
+  max-width: 1424px;
+  margin: auto;
+}
+.vajra-app .header-nav {
+  padding-inline: 28px;
+}
+.vajra-app .brand-name {
+  color: #103c34;
+  font-size: 21px;
+  letter-spacing: 0.08em;
+}
+.vajra-app .brand-logo {
+  display: flex;
+  align-items: center;
+}
+.vajra-app .nav-tab.active {
+  background: #edf7f1;
+  border-bottom: 3px solid var(--border-active);
+}
+.vajra-app .analysis-input-card,
+.account-panel {
+  max-width: 840px;
+  margin: 8px auto;
+  padding: clamp(20px, 3vw, 40px);
+  box-shadow: 0 8px 30px #183c3209;
+  border-radius: 18px;
+}
+.vajra-app .card-title,
+.account-panel h2 {
+  color: #113d35;
+  font-size: clamp(22px, 2.3vw, 30px);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.eyebrow {
+  display: block;
+  margin-bottom: 9px;
+  font:
+    700 11px ui-monospace,
+    monospace;
+  color: #11665b;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.vajra-app .card-subtitle,
+.account-panel p,
+.scan-meter p {
+  font-size: 14px;
+  color: #49645f;
+  line-height: 1.6;
+  margin: 6px 0 12px;
+}
+.vajra-app .form-section {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 24px;
+}
+.vajra-app .section-legend {
+  font-size: 16px;
+  font-weight: 650;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.vajra-app .segmented-control {
+  background: #f1f5f3;
+  gap: 4px;
+  padding: 4px;
+}
+.vajra-app .segment-btn {
+  min-height: 40px;
+  border-radius: 6px;
+  white-space: normal;
+  color: #415e58;
+}
+.vajra-app .segment-btn.active {
+  color: #10473f;
+  border-color: #8bb9ac;
+  background: white;
+  box-shadow: 0 2px 4px #1844320d;
+}
+.vajra-app .text-input {
+  min-height: 46px;
+  border-color: #a7bbb5;
+}
+.vajra-app .text-input:focus {
+  border-color: #11665b;
+  box-shadow: 0 0 0 3px #11665b17;
+}
+.vajra-app .info-callout {
+  background: #edf7f1;
+  color: #245048;
+  border-left: 3px solid #80b599;
+  line-height: 1.55;
+}
+.sample-link {
+  border: 0;
+  background: none;
+  color: #11665b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0 0 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.vajra-app .form-actions {
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vajra-app .form-actions .btn {
+  min-height: 48px;
+  padding-inline: 26px;
+  border-radius: 9px;
+}
+.vajra-app .card-header {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.vajra-app .card-header > div,
+.vajra-app .form-field {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-panel h3 {
+  margin-top: 24px;
+  font-size: 17px;
+}
+.account-panel hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 28px 0;
+}
+.account-panel .danger-btn {
+  background: #9d2c28;
+  color: #fff;
+}
+.account-panel .text-input {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.account-panel [role="alert"] {
+  color: #95201e;
+}
+.scan-meter {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #103f39;
+  color: white;
+}
+.scan-meter div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scan-meter span {
+  font-variant-numeric: tabular-nums;
+  color: #d4eadd;
+}
+.scan-meter progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  margin: 16px 0 10px;
+  accent-color: #dbff94;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.scan-meter progress::-webkit-progress-bar {
+  background: #38605a;
+}
+.scan-meter progress::-webkit-progress-value {
+  background: #dbff94;
+}
+.scan-meter p {
+  margin: 0;
+  color: #e4f3ed;
+}
+.vajra-app .next-action {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #12352926;
+}
+@media (max-width: 760px) {
+  .vajra-app .app-header {
+    position: static;
+  }
+  .vajra-app .header-top,
+  .vajra-app .header-controls {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .vajra-app .header-top {
+    padding: 12px;
+  }
+  .vajra-app .header-controls {
+    width: auto;
+    justify-content: flex-end;
+  }
+  .vajra-app .brand-tagline,
+  .vajra-app .transport-status {
+    display: none;
+  }
+  .vajra-app .header-nav {
+    padding: 0 8px;
+  }
+  .vajra-app .nav-tabs {
+    display: flex;
+    min-width: 0;
+    gap: 0;
+  }
+  .vajra-app .nav-tab {
+    flex: 1;
+    padding: 8px 2px;
+    font-size: 13px;
+  }
+  .vajra-app .app-main-container {
+    padding: 12px;
+  }
+  .vajra-app .card {
+    padding: 16px;
+    min-width: 0;
+  }
+  .vajra-app .form-grid-2,
+  .vajra-app .pipeline-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vajra-app .pipeline-step {
+    flex-direction: row;
+    align-items: center;
+  }
+  .vajra-app .text-input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .vajra-app .btn,
+  .vajra-app .segment-btn {
+    min-height: 44px;
+  }
+  .vajra-app .segment-btn {
+    font-size: 13px;
+    padding: 5px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .vajra-app .segmented-control {
+    flex-direction: row;
+  }
+  .vajra-app .add-watch-form,
+  .vajra-app .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .vajra-app .add-watch-form .form-field {
+    flex: auto;
+  }
+  .vajra-app .data-table,
+  .vajra-app .data-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .vajra-app .data-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .vajra-app .data-table tr {
+    display: block;
+    padding: 10px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .vajra-app .data-table td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border: none;
+  }
+  .vajra-app .data-table td:not([data-label=""])::before {
+    content: attr(data-label);
+    color: #49645f;
+  }
+  .vajra-app .data-table td > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .vajra-app .table-actions {
+    flex-wrap: wrap;
+  }
+  .vajra-app .simple-report,
+  .vajra-app .report-workspace,
+  .vajra-app .split-main-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .vajra-app .simple-report-header,
+  .vajra-app .simple-model-row,
+  .vajra-app .model-summary-heading {
+    flex-wrap: wrap;
+  }
+  .vajra-app .simple-report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

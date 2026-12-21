@@ -48,3 +48,9 @@ To roll back, restore matching frontend and API revisions with the same account 
 
 ## Initial Render provisioning
 Use `node --import tsx scripts/release/render.mjs` with Node 24. During setup `/live` checks the process only. Missing credentials disable the workspace and return 503 on every other path. Require `/api/health` and the deployment smoke test before announcing availability.
+
+## Workspace controls
+
+Deploy the API and web client together. The Account tab applies to the current sign-in provider. Sign out everywhere revokes that workspace’s sessions on the single running API instance. Deleting a workspace requires typing `DELETE` and removes its reports, source differences, watches, uploads and temporary work directories. It leaves other providers, local CLI data and provider accounts alone. The same sign-in can start a new empty workspace.
+
+Deletion returns HTTP 409 during active work. If storage fails partway through deletion, retry after service recovery. The database and file removals are separate operations. Existing backups may retain earlier data. Test destructive actions only with disposable workspaces.

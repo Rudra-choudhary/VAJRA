@@ -40,6 +40,15 @@ it("serves loopback locally and rejects foreign browser origins", async () => {
         })
       ).statusCode,
     ).toBe(403);
+    expect(
+      (
+        await app.inject({
+          method: "DELETE",
+          url: "/api/account",
+          payload: { confirmation: "DELETE local" },
+        })
+      ).statusCode,
+    ).toBe(404);
     for (let i = 0; i < 3; i++) {
       const response = await app.inject({
         method: "POST",
@@ -230,11 +239,62 @@ it.skipIf(!process.env.TEST_MONGODB_URI)(
       expect((await submit(b)).job.report?.artifact?.sha256).not.toBe(
         job.report.artifact.sha256,
       );
+      const a2 = await login("google");
+      const erase = (headers: typeof a, confirmation: string) =>
+        app.inject({
+          method: "DELETE",
+          url: "/api/account",
+          headers,
+          payload: { confirmation },
+        });
       expect(
-        (await app.inject({ method: "POST", url: "/api/logout", headers: a }))
+        (await erase({ ...a, origin: "https://foreign.test" }, "DELETE google"))
           .statusCode,
+      ).toBe(403);
+      expect((await erase(a, "DELETE github")).statusCode).toBe(400);
+      expect((await app.inject({ url, headers: a2 })).statusCode).toBe(200);
+      expect((await erase(a, "DELETE google")).statusCode).toBe(204);
+      for (const headers of [a, a2])
+        expect((await app.inject({ url, headers })).statusCode).toBe(401);
+      const fresh = await login("google");
+      for (const route of ["/api/analyses", "/api/watchlist"])
+        expect(
+          (await app.inject({ url: route, headers: fresh })).json().items,
+        ).toHaveLength(0);
+      expect(
+        (
+          await app.inject({
+            url: url + "/files/" + job.report.files[0].id,
+            headers: fresh,
+          })
+        ).statusCode,
+      ).toBe(404);
+      expect(
+        (await app.inject({ url: "/api/analyses", headers: b })).json().items,
+      ).toHaveLength(1);
+      const b2 = await login("github");
+      expect(
+        (
+          await app.inject({
+            method: "POST",
+            url: "/api/account/sign-out-all",
+            headers: b,
+          })
+        ).statusCode,
       ).toBe(204);
-      expect((await app.inject({ url, headers: a })).statusCode).toBe(401);
+      expect(
+        (await app.inject({ url: "/api/session", headers: b2 })).statusCode,
+      ).toBe(401);
+      expect(
+        (
+          await app.inject({
+            method: "POST",
+            url: "/api/logout",
+            headers: fresh,
+          })
+        ).statusCode,
+      ).toBe(204);
+      expect((await app.inject({ url, headers: fresh })).statusCode).toBe(401);
     } finally {
       await app.close();
       await database.db(dbName).dropDatabase();
