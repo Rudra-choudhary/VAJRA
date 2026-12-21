@@ -136,12 +136,14 @@ export function createJobManager(deps: {
         jobs.delete(id);
         throw e;
       }
+      // The worker can advance the mutable job before the HTTP handler resumes.
+      const receipt = { ...job };
       enqueue(() =>
         runJob(id, request).finally(() => {
           jobs.delete(id);
         }),
       );
-      return job;
+      return receipt;
     },
 
     async get(id) {

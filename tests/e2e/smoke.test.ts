@@ -178,6 +178,7 @@ it.skipIf(!process.env.TEST_MONGODB_URI)(
           payload,
         });
         expect(res.statusCode, res.body).toBe(202);
+        expect(res.json()).toMatchObject({ status: "queued", stage: "queued" });
         const url = "/api/analyses/" + res.json().id;
         for (let i = 0; i < 100; i++) {
           const job = (await app.inject({ url, headers })).json();
