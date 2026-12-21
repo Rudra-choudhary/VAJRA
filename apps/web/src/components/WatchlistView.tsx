@@ -8,7 +8,7 @@ import { Button, EmptyState, ErrorBanner, LoadingState } from "./Common.js";
 export interface WatchlistViewProps {
   transport: VajraTransport;
   onOpenAnalysis: (id: string) => void;
-  onAnalyzePackage: (name: string) => void;
+  onAnalyzePackage: (id: string) => Promise<void>;
 }
 
 export const WatchlistView: React.FC<WatchlistViewProps> = ({
@@ -20,6 +20,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [scanning, setScanning] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -89,8 +90,8 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
           Monitor an NPM Package
         </h2>
         <p className="card-subtitle">
-          Watch a package to track upcoming releases and run automated
-          discrepancy analysis.
+          Select Analyze to check the latest npm release. Your last report stays
+          available here.
         </p>
 
         <form onSubmit={handleAdd} className="add-watch-form">
@@ -226,7 +227,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                     </td>
                     <td>
                       <div className="table-actions">
-                        {item.lastAnalysisId ? (
+                        {item.lastAnalysisId && (
                           <Button
                             size="sm"
                             variant="secondary"
@@ -235,16 +236,29 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
                           >
                             View Report
                           </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => onAnalyzePackage(item.name)}
-                            title="Trigger analysis for this package"
-                          >
-                            Analyze
-                          </Button>
                         )}
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={scanning !== null}
+                          onClick={async () => {
+                            setScanning(item.id);
+                            try {
+                              await onAnalyzePackage(item.id);
+                            } catch (e) {
+                              setError(
+                                e instanceof Error
+                                  ? e.message
+                                  : "Could not start analysis",
+                              );
+                            } finally {
+                              setScanning(null);
+                            }
+                          }}
+                          title="Trigger analysis for this package"
+                        >
+                          {scanning === item.id ? "Starting…" : "Analyze"}
+                        </Button>
 
                         <Button
                           size="sm"

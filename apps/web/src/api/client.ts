@@ -202,6 +202,14 @@ export class HttpVajraClient implements VajraTransport {
     return { blob, filename };
   }
 
+  async analyzeWatch(id: string) {
+    const res = await this.fetchApi(
+      this.baseUrl + "/api/watchlist/" + encodeURIComponent(id) + "/analyze",
+      { method: "POST" },
+    );
+    return this.handleResponse(res, AnalysisSubmissionSchema);
+  }
+
   async listWatchlist(): Promise<ListWatchlistResult> {
     const res = await this.fetchApi(`${this.baseUrl}/api/watchlist`);
     return this.handleResponse(res, ListWatchlistSchema);

@@ -130,6 +130,15 @@ it.skipIf(!process.env.TEST_MONGODB_URI)(
         })
       ).json();
       expect(watch.name).toBe("ms");
+      expect(
+        (
+          await app.inject({
+            method: "POST",
+            headers: b,
+            url: "/api/watchlist/" + watch.id + "/analyze",
+          })
+        ).statusCode,
+      ).toBe(404);
       await app.inject({
         method: "DELETE",
         url: "/api/watchlist/" + watch.id,
@@ -196,6 +205,14 @@ it.skipIf(!process.env.TEST_MONGODB_URI)(
       expect(
         (await app.inject({ headers: b, url: "/api/analyses" })).json().items,
       ).toHaveLength(0);
+      const exported = await app.inject({ headers: a, url: url + "/export" });
+      expect(exported.json()).toEqual(job.report);
+      const md = await app.inject({
+        headers: a,
+        url: url + "/export?format=markdown",
+      });
+      expect(md.headers["content-type"]).toContain("text/markdown");
+      expect(md.body).toContain(job.report.artifact.name);
       for (const path of [
         url,
         url + "/export",

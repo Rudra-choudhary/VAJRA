@@ -337,9 +337,11 @@ export function Dashboard({ provider }: { provider: string }) {
             <WatchlistView
               transport={activeTransport}
               onOpenAnalysis={handleOpenAnalysis}
-              onAnalyzePackage={(name) => {
-                setActiveTab("review");
+              onAnalyzePackage={async (id) => {
+                const receipt = await httpClient.analyzeWatch(id);
                 handleResetAnalysis();
+                setCurrentJob({ ...receipt, stage: "queued" });
+                setActiveTab("review");
               }}
             />
           </div>
