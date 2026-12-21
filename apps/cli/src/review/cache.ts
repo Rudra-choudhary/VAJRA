@@ -14,7 +14,8 @@ import { clean, verdict, type Release, type scan } from "./scan.js";
 import type { Result } from "../terminal/report.js";
 const day = 86400000;
 export const cacheDir = () => join(homedir(), ".vajra", "reviews-v1");
-export function key(r: Release, mode: string) {
+const configured = () => process.env.VAJRA_MODEL || "qwen3.5:latest";
+export function key(r: Release, mode: string, model = configured()) {
   return createHash("sha256")
     .update(
       JSON.stringify([
@@ -23,12 +24,7 @@ export function key(r: Release, mode: string) {
         r.version,
         r.integrity,
         mode,
-        mode === "core"
-          ? null
-          : [
-              process.env.VAJRA_MODEL || "gemma4:e4b",
-              process.env.VAJRA_OLLAMA_URL,
-            ],
+        mode === "core" ? null : [model, process.env.VAJRA_OLLAMA_URL],
       ]),
     )
     .digest("hex");
@@ -53,7 +49,12 @@ export async function manage(args: string[]) {
   );
   return 0;
 }
-function reusable(r: AnalysisReport, item: Release, mode: string) {
+function reusable(
+  r: AnalysisReport,
+  item: Release,
+  mode: string,
+  model: string,
+) {
   const age = Date.now() - Date.parse(r.createdAt);
   return (
     age >= 0 &&
@@ -73,8 +74,7 @@ function reusable(r: AnalysisReport, item: Release, mode: string) {
     r.toolVersion === "0.1.0" &&
     (mode === "core"
       ? r.model.status === "not_configured"
-      : r.model.status === "used" &&
-        r.model.id === (process.env.VAJRA_MODEL || "gemma4:e4b"))
+      : r.model.status === "used" && r.model.id === model)
   );
 }
 export async function reviewPlan(
@@ -84,6 +84,7 @@ export async function reviewPlan(
   review: typeof scan,
   fresh: boolean,
   dir = cacheDir(),
+  model = configured(),
 ) {
   const rows: Result[] = new Array(plan.length);
   let next = 0,
@@ -93,7 +94,7 @@ export async function reviewPlan(
       const i = next++,
         item = plan[i]!,
         label = item.name + "@" + item.version;
-      const id = key(item, mode),
+      const id = key(item, mode, model),
         file = join(dir, id + ".json");
       if (fresh) {
         await rm(file, { force: true });
@@ -101,7 +102,7 @@ export async function reviewPlan(
         try {
           const record = JSON.parse(await readFile(file, "utf8"));
           const r = AnalysisReportSchema.parse(record.report);
-          if (record.key === id && reusable(r, item, mode)) {
+          if (record.key === id && reusable(r, item, mode, model)) {
             rows[i] = r;
             hits++;
             continue;
@@ -115,9 +116,9 @@ export async function reviewPlan(
           "[" + (i + 1) + "/" + plan.length + "] Reviewing " + label,
         );
       try {
-        const report = await review(item, stage, mode);
+        const report = await review(item, stage, mode, model);
         rows[i] = report;
-        if (reusable(report, item, mode)) {
+        if (reusable(report, item, mode, model)) {
           const temp = file + "." + randomUUID();
           try {
             await mkdir(dir, { recursive: true, mode: 0o700 });

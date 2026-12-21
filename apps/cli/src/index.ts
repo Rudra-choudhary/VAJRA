@@ -52,6 +52,7 @@ try {
       "doctor",
       "setup",
       "report",
+      "explain",
       "scan",
       "install",
       "i",

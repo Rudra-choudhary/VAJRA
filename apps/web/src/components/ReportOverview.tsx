@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import type { AnalysisReport } from "@vajra/contracts";
+import { reviewFacts, type AnalysisReport } from "@vajra/contracts";
 import { formatDate, shortHash } from "../utils/formatters.js";
+import { LocalExplanation } from "./LocalExplanation.js";
 import { Badge } from "./Common.js";
 
 export interface ReportOverviewProps {
@@ -20,16 +21,8 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
     low: report.findings.filter((f) => f.severity === "low").length,
     info: report.findings.filter((f) => f.severity === "info").length,
   };
-  const suspiciousCount = report.findings.filter(
-    (finding) => finding.classification === "suspicious_change",
-  ).length;
-  const inconclusive =
-    report.status === "partial" ||
-    report.coverage.comparedFiles === 0 ||
-    report.source.method === "unresolved" ||
-    report.source.confidence === "low" ||
-    report.coverage.skippedFiles > 0 ||
-    report.findings.some((finding) => finding.classification === "unresolved");
+  const { suspicious: suspiciousCount, incomplete: inconclusive } =
+    reviewFacts(report);
   const verdict =
     suspiciousCount > 0
       ? {
@@ -52,9 +45,8 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
           };
   const hasModelSummary =
     !isMock && report.model.status === "used" && Boolean(report.model.summary);
-  const summary = hasModelSummary
-    ? report.model.summary!
-    : suspiciousCount > 0
+  const summary =
+    suspiciousCount > 0
       ? `Vajra found ${suspiciousCount} suspicious change${suspiciousCount === 1 ? "" : "s"} among ${report.findings.length} total finding${report.findings.length === 1 ? "" : "s"}. It compared ${report.coverage.comparedFiles} of ${report.coverage.totalFiles} files${report.coverage.skippedFiles ? ` and skipped ${report.coverage.skippedFiles}` : ""}. Review the flagged files and evidence; automated checks cannot confirm intent.`
       : inconclusive
         ? `No suspicious changes were identified in the checks that completed. Vajra compared ${report.coverage.comparedFiles} of ${report.coverage.totalFiles} files and skipped ${report.coverage.skippedFiles}. The incomplete comparison means the package cannot be cleared.`
@@ -130,17 +122,21 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
       >
         <div className="model-summary-heading">
           <h3 id="overall-model-summary-heading">Analysis summary</h3>
-          <span>
-            {hasModelSummary
-              ? `AI summary · ${report.model.id}`
-              : isMock
-                ? "Demo data · rule-based overview"
-                : "Core checks"}
-          </span>
+          <span>{isMock ? "Demo data" : "Core checks"}</span>
         </div>
         <p>{summary}</p>
       </section>
 
+      {hasModelSummary ? (
+        <section className="local-explanation">
+          <div>
+            <strong>AI explanation · {report.model.id} · unverified</strong>
+            <p>{report.model.summary}</p>
+          </div>
+        </section>
+      ) : (
+        !isMock && <LocalExplanation key={report.id} report={report} />
+      )}
       {unresolved && (
         <p className="simple-notice warning">
           The source could not be matched confidently. Treat source comparisons
@@ -253,7 +249,7 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
 
       <div className="simple-model-row" aria-label="AI review status">
         <span>
-          <strong>AI review</strong>
+          <strong>Scan model</strong>
           {isMock
             ? "Demo fixture — no live model ran"
             : report.model.status === "used"
@@ -269,7 +265,7 @@ export const ReportOverview: React.FC<ReportOverviewProps> = ({
               ? "Rules raise findings; AI adds unverified context for review."
               : report.model.status === "failed"
                 ? "Rule findings are available; AI context could not be added."
-                : "Findings come from rule-based checks; no AI review was run."}
+                : "Core checks produced these findings. Optional explanations are separate."}
         </span>
       </div>
 

@@ -2,7 +2,6 @@ import { npmCommand } from "../install/npm.js";
 import { execFileSync } from "node:child_process";
 import { clean } from "../review/scan.js";
 export async function doctor() {
-  const model = process.env.VAJRA_MODEL || "gemma4:e4b";
   console.log("VAJRA  /  Setup check");
   let ok = true;
   try {
@@ -18,20 +17,31 @@ export async function doctor() {
     ok = false;
     console.log("npm unavailable. Install Node and npm.");
   }
-  const ready = await available();
+  const model = await installedModel();
   console.log(
-    ready
+    model
       ? "Ollama online • " + clean(model) + " installed."
       : "Core mode available • AI is optional. Run vajra setup for instructions.",
   );
   return ok ? 0 : 2;
 }
-export async function available() {
-  const model = process.env.VAJRA_MODEL || "gemma4:e4b";
-  if (model === "none") return false;
+export function selectModel(names: string[], requested?: string) {
+  const preferred = requested?.trim();
+  if (preferred === "none") return null;
+  const choices = preferred ? [preferred] : ["qwen3.5:latest", "gemma4:e4b"];
+  return (
+    choices.find(
+      (name) => names.includes(name) || names.includes(name + ":latest"),
+    ) ?? null
+  );
+}
+export async function installedModel(localOnly = false) {
+  if (process.env.VAJRA_MODEL?.trim() === "none") return null;
   try {
     const url = new URL(
-      process.env.VAJRA_OLLAMA_URL || "http://127.0.0.1:11434",
+      localOnly
+        ? "http://127.0.0.1:11434"
+        : process.env.VAJRA_OLLAMA_URL || "http://127.0.0.1:11434",
     );
     if (
       url.pathname !== "/" ||
@@ -47,11 +57,11 @@ export async function available() {
     });
     if (!response.ok) throw Error();
     const data = (await response.json()) as { models: { name: string }[] };
-    const found = data.models.some(
-      (m) => m.name === model || m.name === model + ":latest",
+    return selectModel(
+      data.models.map((m) => m.name),
+      process.env.VAJRA_MODEL,
     );
-    return found;
   } catch {
-    return false;
+    return null;
   }
 }

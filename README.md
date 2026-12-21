@@ -217,7 +217,7 @@ Different hashes mean the file contents differ. That can be a legitimate packagi
 
 - Node.js 22 or newer
 - npm
-- Optional for local AI explanations: [Ollama](https://ollama.com/) and the `qwen3.5:latest` model
+- Optional for local AI explanations: [Ollama](https://ollama.com/) and a local Qwen or Gemma model
 
 ## Run locally
 
@@ -254,23 +254,31 @@ The local API uses these defaults:
 
 These settings can be overridden with `VAJRA_DB`, `VAJRA_UPLOADS`, `VAJRA_WORKSPACE`, `HOST`, `PORT`, and `VAJRA_MODEL`.
 
-## Use Qwen locally
+## Optional AI explanations
 
-Qwen adds a plain-language explanation and summary for selected rule findings. The deterministic checks produce the findings and evidence. Qwen cannot add new evidence locations or remove rule findings.
-
-Install and start the model with Ollama:
+Core works without a model. Use `vajra scan is-number@7.0.0 --core` to skip discovery and inference. For optional AI, start Ollama and install one local model. The CLI prefers `qwen3.5:latest`, then `gemma4:e4b`, then Core. Set `VAJRA_MODEL` to pin an installed model or `none` to disable AI. An explicit choice disables automatic model selection. The local API uses its own configured model, defaulting to Qwen.
 
 ```sh
 ollama pull qwen3.5:latest
+vajra doctor
+vajra scan is-number@7.0.0 --details
 ```
 
-Then start the API as usual. To choose another model already installed in Ollama, set `VAJRA_MODEL` before starting the API. To disable model calls locally:
+A model-assisted **scan** can send selected files, paths and findings to the configured Ollama endpoint. Only use a trusted endpoint and local model. A rejected or unavailable response leaves the rule findings intact. Use `--require-ai` to require a valid assessment. AI summaries can be wrong. Check the original evidence before acting.
+
+**Explain a saved report** without refetching npm or running a scan. In this source checkout, run the build first. This command is newer than the published 0.1.0 installer.
 
 ```sh
-VAJRA_MODEL=none npx tsx apps/server/src/index.ts
+npm run build
+node apps/cli/dist/index.js explain review.json
+node apps/cli/dist/index.js explain review.json --core
 ```
 
-`VAJRA_OLLAMA_URL` can point to a trusted local Ollama server. Vajra does not download models automatically and does not fall back to a cloud model. If Ollama is unavailable or its response cannot be validated, deterministic findings are retained and the report records the model issue, usually with a partial status.
+Use one dashboard JSON export or a single-result CLI JSON file. This command queries Ollama on loopback only, ignoring `VAJRA_OLLAMA_URL`. It sends aggregate counts, coverage and predefined labels. It excludes code, filenames, package identifiers and free text. The original report and its exit status are preserved.
+
+**Hosted dashboard** scans run in Core. Select **Explain with AI** for an optional second explanation using the browser’s [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) when a model is already available. VAJRA does not initiate a model download. This explanation uses the same limited facts, stays in the current view and is excluded from exports. If unavailable, use the saved JSON workflow above.
+
+See [local model evaluation](docs/MODEL-EVALUATION.md) for measurements and limitations.
 
 ## Analyze a package in the web app
 

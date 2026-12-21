@@ -325,3 +325,32 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.local-explanation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 22px;
+  padding: 18px 20px;
+  background: #eff7f3;
+  border: 1px solid #cbded7;
+  border-radius: 12px;
+  color: #174b40;
+}
+.local-explanation p,
+.local-explanation [role="status"] {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.local-explanation [role="status"] {
+  grid-column: 1/-1;
+}
+.local-explanation [role="status"]:empty {
+  display: none;
+}
+@media (max-width: 680px) {
+  .local-explanation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

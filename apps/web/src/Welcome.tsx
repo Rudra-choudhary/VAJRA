@@ -49,7 +49,9 @@ function Policy({ privacy }: { privacy: boolean }) {
             submit. Selecting an archive uploads it immediately. Public lookups
             go to npm and GitHub. Vercel and Render handle requests and may log
             technical information such as IP addresses. Hosted reviews use Core
-            checks without an external AI model.
+            checks without an external AI model. Optional on-device explanations
+            use only counts and predefined labels in a supported browser. VAJRA
+            does not save these explanations.
           </p>
           <h2>Retention and control</h2>
           <p>

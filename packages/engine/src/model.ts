@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  FindingSchema,
   type EvidenceRef,
   type FileDetail,
   type Finding,
@@ -218,7 +219,7 @@ export async function explain(
     findings: findings.map((f) => {
       const a = out.assessments.find((a) => a.findingId === f.id);
       return a
-        ? {
+        ? FindingSchema.parse({
             ...f,
             origin: "combined",
             explanation:
@@ -229,7 +230,7 @@ export async function explain(
               a.explanation,
             evidence: f.evidence,
             limitations: [...f.limitations, a.uncertainty],
-          }
+          })
         : f;
     }),
     limitations,

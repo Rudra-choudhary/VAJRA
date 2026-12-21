@@ -265,7 +265,7 @@ export function render(
       );
     else
       say(
-        "Model • " +
+        "AI explanation (unverified) • " +
           (r.model.id ?? "unconfigured") +
           " • " +
           (all || !summary || !concise || summary === concise

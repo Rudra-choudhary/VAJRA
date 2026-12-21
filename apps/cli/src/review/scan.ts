@@ -13,9 +13,10 @@ export async function scan(
   release: Release,
   workspaceDir: string,
   mode: "auto" | "core" | "required" = "auto",
+  model = process.env.VAJRA_MODEL || "qwen3.5:latest",
 ) {
   const { name, version, integrity } = release;
-  const model = process.env.VAJRA_MODEL || "gemma4:e4b";
+
   const ingestion = createIngestionAdapter();
   ingestion.fetchNpmArtifact = (input, context) =>
     fetchNpmArtifact(input, context, { expectedIntegrity: integrity });

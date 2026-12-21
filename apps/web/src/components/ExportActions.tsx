@@ -68,7 +68,7 @@ export const ExportActions: React.FC<ExportActionsProps> = ({
       `Source Commit: ${report.source.commit ?? report.source.snapshotSha256 ?? "unresolved"} (${report.source.method})`,
       `Model Assessment: ${report.model.status.toUpperCase()} (${report.model.id ?? "none"})`,
       ...(report.model.status === "used" && report.model.summary
-        ? [`${report.model.id?.toLowerCase().startsWith("qwen") ? "Qwen" : "AI"} Summary (unverified): ${report.model.summary}`]
+        ? [`AI Summary (unverified): ${report.model.summary}`]
         : []),
     ].join("\n");
 

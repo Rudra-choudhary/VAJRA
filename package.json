@@ -18,6 +18,7 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm test",
     "demo:engine": "tsx packages/engine/scripts/demo.ts",
+    "evaluate:local": "npm run build && node scripts/evaluate-local.mjs",
     "smoke:model": "tsx packages/engine/scripts/model-smoke.ts",
     "format:check": "prettier --check \"packages/contracts/src/**/*.ts\" \"packages/engine/src/**/*.ts\" \"packages/engine/scripts/**/*.ts\"",
     "evaluate:engine": "python3 packages/engine/scripts/collect-real-fixtures.py && tsx packages/engine/scripts/evaluate.ts",

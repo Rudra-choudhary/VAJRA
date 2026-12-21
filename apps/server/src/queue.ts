@@ -70,6 +70,7 @@ export function createJobManager(deps: {
         {
           analysisId: id,
           allowCore: true,
+          modelReview: "actionable",
           signal: AbortSignal.timeout(240000),
           ingestion,
           workspaceDir: join(config.workspaceDir, id),

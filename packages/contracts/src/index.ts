@@ -395,3 +395,4 @@ export type AnalysisSummary = z.infer<typeof AnalysisSummarySchema>;
 export type WatchEntry = z.infer<typeof WatchEntrySchema>;
 
 export type * from "./adapters.js";
+export {reviewFacts, explanationPrompt, readExplanation} from "./explanation.js";

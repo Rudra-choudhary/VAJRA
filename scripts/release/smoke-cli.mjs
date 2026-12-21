@@ -32,6 +32,7 @@ try {
       opts,
     );
   assert.match(run("--help"), /vajra scan/);
+  assert.match(run("explain", "-h"), /vajra explain/);
   assert.match(run("doctor"), /npm +\d+/);
   assert.match(run("shell-init", "powershell"), /vajra.cmd install/);
   assert.match(run("cache", "status"), /stored reviews/);
@@ -44,6 +45,8 @@ try {
       run("scan", "is-number@7.0.0", "--core", "--json"),
     );
     assert.equal(second[0].artifact.name, "is-number");
+    await writeFile(join(opts.cwd, "review.json"), JSON.stringify(second));
+    assert.match(run("explain", "review.json", "--core"), /is-number@7.0.0/);
     console.log(
       run("install", "is-number@7.0.0", "--core", "--ignore-scripts", "-E"),
     );

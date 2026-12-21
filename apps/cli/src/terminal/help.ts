@@ -61,6 +61,11 @@ Examples
   vajra i -D -E vitest
   vajra install --require-ai`,
   },
+  explain: {
+    usage: "explain <file> [--core]",
+    description: "Explain one saved JSON report without rescanning",
+    text: "Run vajra explain review.json with local Ollama on 127.0.0.1:11434. Only counts and predefined labels are sent. Select an installed model with VAJRA_MODEL. --core skips inference. Exit codes follow the original review.",
+  },
   report: {
     usage: "report <file> [--details]",
     description: "Read a saved review offline",
@@ -81,7 +86,7 @@ Missing AI leaves Core available. Run vajra setup for configuration help.`,
     usage: "setup",
     description: "Show AI setup instructions and check availability",
     text: `Core requires Node and npm. For optional AI, start Ollama and run
-  ollama pull gemma4:e4b
+  ollama pull qwen3.5:latest
   vajra doctor
 This command does not install software or change your shell.`,
   },
@@ -178,7 +183,7 @@ Package inputs
   Run vajra i as a shortcut for vajra install.
 
 Configuration
-  VAJRA_MODEL       Ollama model (gemma4:e4b by default, none for Core)
+  VAJRA_MODEL       Ollama model (auto: qwen3.5:latest then gemma4:e4b, none for Core)
   VAJRA_OLLAMA_URL  Ollama endpoint (http://127.0.0.1:11434)
   VAJRA_API_URL     Server for analyze, watch and monitor (localhost:3000)
   NO_COLOR          Disable terminal colors
@@ -211,6 +216,6 @@ export function helpFor(
     usage,
     spec.description + ".",
     spec.text,
-    ...(["scan", "install", "report"].includes(key) ? [codes] : []),
+    ...(["scan", "install", "report", "explain"].includes(key) ? [codes] : []),
   ].join("\n\n");
 }

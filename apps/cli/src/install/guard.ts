@@ -1,3 +1,4 @@
+import { explainSaved } from "../review/explain.js";
 import { manage, reviewPlan } from "../review/cache.js";
 import { scripts, runHooks } from "./scripts.js";
 import { npmCommand } from "./npm.js";
@@ -15,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ExactVersionSchema, NpmNameSchema } from "@vajra/contracts";
 import { decode, render, status as decision } from "../terminal/report.js";
-import { doctor, available } from "../terminal/doctor.js";
+import { doctor, installedModel } from "../terminal/doctor.js";
 import { scan, type Release } from "../review/scan.js";
 export { clean } from "../review/scan.js";
 
@@ -164,11 +165,29 @@ export async function guard(command: string, args: string[], review = scan) {
   if (command === "scripts") return scripts(args);
   if (command === "setup") {
     console.log(
-      "Core needs only npm and Node. For optional AI, install Ollama from https://ollama.com and run ollama pull gemma4:e4b. Check with vajra doctor. Set VAJRA_MODEL to choose another installed model.",
+      "Core needs only npm and Node. For optional AI, install Ollama from https://ollama.com and run ollama pull qwen3.5:latest. Check with vajra doctor. Set VAJRA_MODEL to choose another installed model.",
     );
     return doctor();
   }
   if (command === "doctor") return doctor();
+  if (command === "explain") {
+    const paths = args.filter((arg) => arg !== "--core");
+    if (paths.length !== 1)
+      throw Error("Usage: vajra explain review.json [--core]");
+    const rows = decode(JSON.parse(await readFile(paths[0]!, "utf8")));
+    const report = rows[0];
+    if (rows.length !== 1 || !report || !("model" in report))
+      throw Error("Choose a single exported VAJRA report.");
+    const model = args.includes("--core") ? null : await installedModel(true);
+    if (
+      !model &&
+      !args.includes("--core") &&
+      process.env.VAJRA_MODEL !== "none"
+    )
+      console.error("No supported local model available. Using Core.");
+    console.log((await explainSaved(report, model ?? "none")).join("\n"));
+    return decision(rows);
+  }
   if (command === "report") {
     const paths = args.filter((a) => a !== "--details");
     if (paths.length !== 1)
@@ -271,7 +290,7 @@ export async function guard(command: string, args: string[], review = scan) {
     const plan = releases(JSON.parse(lock));
     if (!plan.length) throw Error("No registry releases to scan.");
     const required = flags.includes("--require-ai");
-    const ready = !flags.includes("--core") && (await available());
+    const ready = flags.includes("--core") ? null : await installedModel();
     if (required && !ready)
       throw Error("AI required but unavailable. Run vajra doctor.");
     const mode = required ? "required" : ready ? "auto" : "core";
@@ -283,6 +302,8 @@ export async function guard(command: string, args: string[], review = scan) {
       mode,
       review,
       flags.includes("--fresh"),
+      undefined,
+      ready ?? "none",
     );
     if (hits)
       console.error(
